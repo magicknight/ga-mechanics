@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§2.4 The Cyclotron Plane — Magnetic Fields as Bivector Eddies</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #7ec8e3, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 340px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .card h3 {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 10px;
+  }
+
+  /* Controls */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 20px rgba(99,102,241,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .btn-accent {
+    background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(14,165,233,0.3);
+  }
+  .btn-accent:hover {
+    box-shadow: 0 4px 20px rgba(14,165,233,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-accent.active {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    box-shadow: 0 2px 12px rgba(34,197,94,0.3);
+  }
+
+  /* Slider */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row label {
+    font-size: 12px;
+    color: #999;
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #8b5cf6;
+    height: 4px;
+  }
+  .slider-row .val {
+    font-size: 12px;
+    color: #8b5cf6;
+    width: 56px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Status messages */
+  .status-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+  }
+  .status-info {
+    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(96,165,250,0.2);
+    color: #93c5fd;
+  }
+  .status-epiphany {
+    background: rgba(168,85,247,0.08);
+    border: 1px solid rgba(168,85,247,0.25);
+    color: #d8b4fe;
+  }
+  .status-success {
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.25);
+    color: #86efac;
+  }
+
+  /* ── 3D Canvas ── */
+  #three-canvas {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  /* ── Verdict overlay ── */
+  .verdict-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,10,18,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 13px;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+    text-align: center;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+  }
+
+  /* Equations display */
+  .eq-display {
+    font-size: 14px;
+    font-family: 'Inter', serif;
+    text-align: center;
+    padding: 8px;
+    margin-bottom: 4px;
+    color: #c8c8e0;
+    letter-spacing: 0.3px;
+  }
+  .eq-display .cross { color: #ef4444; text-decoration: line-through; opacity: 0.5; }
+  .eq-display .bivec { color: #60a5fa; font-weight: 600; }
+
+  /* Preset buttons row */
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .preset-row .btn {
+    flex: 1;
+    font-size: 11px;
+    padding: 8px 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§2.4 The Cyclotron Plane — Magnetic Fields as Bivector Eddies</h1>
+  <p>Interactive simulation · Inner product F = −q(v · B) · No cross products needed</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Equations</h3>
+      <div class="eq-display cross">F = q(v × B<sub>vec</sub>)  ← legacy</div>
+      <div class="eq-display bivec">F = −q(v · B)  ← true</div>
+    </div>
+
+    <div class="card">
+      <h3>Experiment Presets</h3>
+      <div class="preset-row">
+        <button class="btn btn-primary" id="btn-along-z">🔵 Along Field Line (v = e₃)</button>
+      </div>
+      <div class="preset-row">
+        <button class="btn btn-primary" id="btn-diagonal">🟢 Diagonal Entry (v = e₁ + e₃)</button>
+      </div>
+      <div class="preset-row">
+        <button class="btn btn-primary" id="btn-in-plane">🔴 In-Plane (v = e₁)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Controls</h3>
+      <button class="btn btn-accent" id="btn-play">▶ Play Simulation</button>
+      <button class="btn btn-secondary" id="btn-clear-trail">Clear Trail</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset All</button>
+    </div>
+
+    <div class="card">
+      <h3>Parameters</h3>
+      <div class="slider-row">
+        <label>Speed</label>
+        <input type="range" id="sl-speed" min="1" max="20" step="1" value="8">
+        <span class="val" id="sl-speed-val">0.8×</span>
+      </div>
+      <div class="slider-row">
+        <label>Charge q</label>
+        <input type="range" id="sl-charge" min="-10" max="10" step="1" value="5">
+        <span class="val" id="sl-charge-val">+0.5</span>
+      </div>
+      <div class="slider-row">
+        <label>Field |B|</label>
+        <input type="range" id="sl-field" min="1" max="20" step="1" value="10">
+        <span class="val" id="sl-field-val">1.0</span>
+      </div>
+      <div class="slider-row">
+        <label>v<sub>x</sub> (in-plane)</label>
+        <input type="range" id="sl-vx" min="-20" max="20" step="1" value="10">
+        <span class="val" id="sl-vx-val">1.0</span>
+      </div>
+      <div class="slider-row">
+        <label>v<sub>z</sub> (along B)</label>
+        <input type="range" id="sl-vz" min="-20" max="20" step="1" value="0">
+        <span class="val" id="sl-vz-val">0.0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#60a5fa"></span>
+        <span><b>B</b> — magnetic bivector (xy-plane eddies)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span><b>v</b> — velocity vector</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>F = −q(v · B)</b> — Lorentz force</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#fbbf24"></span>
+        <span>Particle trail (helix / circle)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Explanation</h3>
+      <div class="status-box status-info" id="status">
+        <b>The Cyclotron Plane:</b><br><br>
+        A magnetic field is not a forest of arrows—it is an ocean of tiny spinning <span style="color:#60a5fa">bivector eddies</span> (xy-planes).<br><br>
+        When a charged particle enters, its velocity's <em>in-plane component</em> is captured by the inner product and rotated 90° within the plane. The <em>out-of-plane component</em> drifts unaffected.<br><br>
+        Try the three presets to see: pure drift, helical motion, and circular orbit.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D viewport -->
+  <div id="three-canvas">
+    <div class="verdict-overlay" id="verdict">
+      <span style="color:#60a5fa">B = e₁₂</span>
+      &nbsp;→ bivector eddy field
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <span style="color:#ef4444">F = −q(v · B)</span>
+      &nbsp;→ inner product force
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ─── Scene setup ───
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0a12, 1);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+camera.position.set(12, 10, 14);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 2, 0);
+
+// ─── Lighting ───
+scene.add(new THREE.AmbientLight(0x404050, 1.5));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+dirLight.position.set(5, 12, 5);
+scene.add(dirLight);
+const pointLight = new THREE.PointLight(0x8b5cf6, 0.5, 30);
+pointLight.position.set(-5, 8, -5);
+scene.add(pointLight);
+
+// ─── Grid + Axes ───
+const grid = new THREE.GridHelper(16, 32, 0x222240, 0x16162a);
+scene.add(grid);
+
+function makeThinAxis(dir, color, len = 6) {
+  const mat = new THREE.LineBasicMaterial({ color, linewidth: 1, transparent: true, opacity: 0.3 });
+  const pts = [new THREE.Vector3(0,0,0), dir.clone().multiplyScalar(len)];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(geo, mat);
+}
+scene.add(makeThinAxis(new THREE.Vector3(1,0,0), 0xff4444));
+scene.add(makeThinAxis(new THREE.Vector3(0,1,0), 0x44ff44));
+scene.add(makeThinAxis(new THREE.Vector3(0,0,1), 0x4488ff));
+
+// ─── Bivector Field (spinning disks in xy-plane) ───
+// We represent the magnetic bivector B = B_mag * e12 as spinning translucent disks
+const eddyGroup = new THREE.Group();
+scene.add(eddyGroup);
+
+const EDDY_RADIUS = 0.35;
+const eddies = [];
+const eddyPositions = [];
+
+// Create a grid of eddies in the xz-plane (displayed flat in xy-plane of the physics)
+// We'll use Three.js coordinates: x = physics x, y = physics z (up), z = physics y
+// Actually, let's keep it simple: the bivector B = e12 means the xy-plane in physics.
+// In Three.js: x-axis = x, y-axis = up(z in physics), z-axis = y (or -y)
+// Let's just use the xz-plane as the "floor" where eddies spin
+for (let ix = -3; ix <= 3; ix += 1.5) {
+  for (let iz = -3; iz <= 3; iz += 1.5) {
+    for (let iy = 0; iy <= 4.5; iy += 1.5) {
+      const pos = new THREE.Vector3(ix, iy, iz);
+      eddyPositions.push(pos);
+    }
+  }
+}
+
+function createEddy(pos) {
+  const g = new THREE.Group();
+  // Ring geometry
+  const ringGeo = new THREE.RingGeometry(EDDY_RADIUS * 0.4, EDDY_RADIUS, 24);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x3b82f6, transparent: true, opacity: 0.12,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  // Eddies spin in the xz-plane (horizontal), so rotate ring to lie flat
+  ring.rotation.x = -Math.PI / 2;
+  g.add(ring);
+
+  // Border circle
+  const circleGeo = new THREE.BufferGeometry();
+  const circPts = [];
+  for (let i = 0; i <= 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    circPts.push(new THREE.Vector3(Math.cos(a) * EDDY_RADIUS, 0, Math.sin(a) * EDDY_RADIUS));
+  }
+  circleGeo.setFromPoints(circPts);
+  const borderMat = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.2 });
+  g.add(new THREE.Line(circleGeo, borderMat));
+
+  // Small arrow indicator for circulation direction
+  const arrowLen = EDDY_RADIUS * 0.5;
+  const arrowPts = [];
+  for (let i = 0; i <= 8; i++) {
+    const a = (i / 8) * Math.PI * 0.8;
+    arrowPts.push(new THREE.Vector3(
+      Math.cos(a) * EDDY_RADIUS * 0.7, 0,
+      Math.sin(a) * EDDY_RADIUS * 0.7
+    ));
+  }
+  const arrowGeo = new THREE.BufferGeometry().setFromPoints(arrowPts);
+  const arrowMat = new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.3 });
+  g.add(new THREE.Line(arrowGeo, arrowMat));
+
+  g.position.copy(pos);
+  return g;
+}
+
+for (const pos of eddyPositions) {
+  const eddy = createEddy(pos);
+  eddyGroup.add(eddy);
+  eddies.push(eddy);
+}
+
+// ─── Simulation state ───
+let particlePos = new THREE.Vector3(0, 0, 0);
+let velocity = new THREE.Vector3(1, 0, 0);  // vx, vy(up), vz
+let playing = false;
+let simTime = 0;
+let speedMul = 0.8;
+let charge = 0.5;
+let fieldMag = 1.0;
+let trailPoints = [];
+const MAX_TRAIL = 3000;
+
+// ─── Particle ───
+const particleGeo = new THREE.SphereGeometry(0.15, 16, 16);
+const particleMat = new THREE.MeshStandardMaterial({
+  color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.6
+});
+const particleMesh = new THREE.Mesh(particleGeo, particleMat);
+scene.add(particleMesh);
+
+// Glow
+const glowGeo = new THREE.SphereGeometry(0.25, 16, 16);
+const glowMat = new THREE.MeshBasicMaterial({
+  color: 0x22c55e, transparent: true, opacity: 0.2
+});
+const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+scene.add(glowMesh);
+
+// ─── Arrow helpers ───
+let velocityArrow = null;
+let forceArrow = null;
+
+function removeArrow(arr) {
+  if (arr) {
+    scene.remove(arr);
+    arr.dispose();
+  }
+}
+
+function makeArrow(dir, origin, length, color, headLen = 0.3, headWidth = 0.12) {
+  if (length < 0.02) return null;
+  const d = dir.clone().normalize();
+  return new THREE.ArrowHelper(d, origin, length, color, headLen, headWidth);
+}
+
+// ─── Trail line ───
+let trailLine = null;
+const trailMat = new THREE.LineBasicMaterial({
+  color: 0xfbbf24, transparent: true, opacity: 0.7
+});
+
+function updateTrail() {
+  if (trailLine) {
+    scene.remove(trailLine);
+    trailLine.geometry.dispose();
+  }
+  if (trailPoints.length < 2) return;
+  const geo = new THREE.BufferGeometry().setFromPoints(trailPoints);
+  trailLine = new THREE.Line(geo, trailMat);
+  scene.add(trailLine);
+}
+
+// ─── Inner product: v · B (vector dot bivector in G3) ───
+// B = B_mag * e12 (the xz-plane in Three.js — we use xz as the magnetic plane)
+// In GA: v · (B * e12) = B * (v_x * e2 - v_z * e1) — a 90° rotation of the in-plane component
+// Actually let's be precise:
+// B = B_mag * e1^e2. For Three.js: e1 = x-axis, e2 = z-axis (horizontal plane), e3 = y-axis (up)
+// So B = B_mag * e1^e2 (xz-plane)
+// v · B where v = vx*e1 + vy*e3 + vz*e2
+// v · (B*e12) = B * (vx * (e1 · (e1^e2)) + vz * (e2 · (e1^e2)))
+//             = B * (vx * e2 + vz * (-e1))
+//             = B * (vz*(-e1) + vx*e2)
+// So the inner product gives a vector rotated 90° in the plane.
+// F = -q * (v · B) = -q * B * (-vz*e1 + vx*e2)
+//   = q * B * (vz*e1 - vx*e2)
+// In Three.js coords: F_x = q*B*vz, F_z = -q*B*vx, F_y = 0
+
+// Let me redo this more carefully.
+// Physics: B = B_mag * (e_x ^ e_z). We want v · B.
+// e_x · (e_x ^ e_z) = e_z (by the inner product formula: a·(a^b) = |a|²b when a,b orthogonal.. wait)
+// Actually: e_i · (e_j ^ e_k) = δ_{ij} e_k - δ_{ik} e_j
+// e_x · (e_x ^ e_z) = e_z
+// e_z · (e_x ^ e_z) = -e_x
+// e_y · (e_x ^ e_z) = 0
+// So v·B = B_mag * (v_x * e_z + v_z * (-e_x))
+// F = -q * v·B = -q * B_mag * (v_x * e_z - v_z * e_x)
+// In Three.js: F_x = q*B*v_z, F_y = 0, F_z = -q*B*v_x
+
+function computeForce(vel) {
+  // B = fieldMag * (e_x ^ e_z) — the horizontal plane
+  // F = -q * (v · B)
+  // F_x = q * fieldMag * v_z
+  // F_y = 0
+  // F_z = -q * fieldMag * v_x
+  return new THREE.Vector3(
+    charge * fieldMag * vel.z,
+    0,
+    -charge * fieldMag * vel.x
+  );
+}
+
+function resetParticle() {
+  particlePos.set(-4, 2, 0);
+  trailPoints = [];
+  simTime = 0;
+  updateTrail();
+}
+
+function setPresetAlongZ() {
+  resetParticle();
+  velocity.set(0, 1, 0);  // along y-axis (which is the "field line" / normal to the plane)
+  document.getElementById('sl-vx').value = 0;
+  document.getElementById('sl-vz').value = 10;
+  document.getElementById('sl-vx-val').textContent = '0.0';
+  document.getElementById('sl-vz-val').textContent = '1.0';
+  playing = true;
+  document.getElementById('btn-play').textContent = '⏸ Pause';
+  document.getElementById('status').className = 'status-box status-epiphany';
+  document.getElementById('status').innerHTML =
+    '<b>🔵 Along the Field Line (v = e₃):</b><br><br>' +
+    'The velocity is <em>perpendicular</em> to the bivector plane. ' +
+    'The inner product <span style="color:#60a5fa">v · B = 0</span> naturally vanishes.<br><br>' +
+    'The particle pierces straight through the "eye of the storm" — completely unaffected. ' +
+    '<b>No force. No deflection.</b> The field line is the normal to the bivector plane; ' +
+    'moving along it means zero intersection with the eddies.';
+  document.getElementById('verdict').innerHTML =
+    '<span style="color:#22c55e">v ⊥ B-plane</span>' +
+    '&nbsp;→ <span style="color:#60a5fa">v · B = 0</span>' +
+    '&nbsp;→ <span style="color:#ef4444">F = 0</span>' +
+    '&nbsp;&nbsp;|&nbsp;&nbsp;Particle passes through undisturbed';
+}
+
+function setPresetDiagonal() {
+  resetParticle();
+  velocity.set(1, 1, 0);
+  document.getElementById('sl-vx').value = 10;
+  document.getElementById('sl-vz').value = 10;
+  document.getElementById('sl-vx-val').textContent = '1.0';
+  document.getElementById('sl-vz-val').textContent = '1.0';
+  playing = true;
+  document.getElementById('btn-play').textContent = '⏸ Pause';
+  document.getElementById('status').className = 'status-box status-epiphany';
+  document.getElementById('status').innerHTML =
+    '<b>🟢 Diagonal Entry (v = e₁ + e₃):</b><br><br>' +
+    'The velocity has both an <span style="color:#22c55e">in-plane component</span> (e₁) and an ' +
+    '<span style="color:#fbbf24">out-of-plane component</span> (e₃).<br><br>' +
+    'The inner product captures <em>only</em> the in-plane part and rotates it 90° within the plane. ' +
+    'The out-of-plane drift is unaffected.<br><br>' +
+    '<b>Result:</b> A flawless 3D helix — circular motion in the bivector plane + linear drift along the field line. ' +
+    'No cross product, no coordinate matrices. Pure geometry.';
+  document.getElementById('verdict').innerHTML =
+    '<span style="color:#22c55e">v = e₁ + e₃</span>' +
+    '&nbsp;→ <span style="color:#60a5fa">v · B</span> captures in-plane part' +
+    '&nbsp;→ <span style="color:#fbbf24">Helical trajectory</span>';
+}
+
+function setPresetInPlane() {
+  resetParticle();
+  velocity.set(1, 0, 0);
+  document.getElementById('sl-vx').value = 10;
+  document.getElementById('sl-vz').value = 0;
+  document.getElementById('sl-vx-val').textContent = '1.0';
+  document.getElementById('sl-vz-val').textContent = '0.0';
+  playing = true;
+  document.getElementById('btn-play').textContent = '⏸ Pause';
+  document.getElementById('status').className = 'status-box status-success';
+  document.getElementById('status').innerHTML =
+    '<b>🔴 Pure In-Plane (v = e₁):</b><br><br>' +
+    'The velocity lies <em>entirely</em> within the bivector plane. ' +
+    'The inner product is maximally effective.<br><br>' +
+    'The particle traces a <span style="color:#fbbf24">perfect circle</span> — this is the classical cyclotron orbit.<br><br>' +
+    '<b>Why does B do no work?</b> Because v · B always outputs a vector <em>perpendicular</em> to v (within the plane). ' +
+    'So F · v = 0 identically. Geometry autonomously enforces energy conservation.';
+  document.getElementById('verdict').innerHTML =
+    '<span style="color:#22c55e">v entirely in B-plane</span>' +
+    '&nbsp;→ <span style="color:#60a5fa">max |v · B|</span>' +
+    '&nbsp;→ <span style="color:#fbbf24">Perfect cyclotron circle</span>';
+}
+
+// ─── UI wiring ───
+document.getElementById('btn-along-z').addEventListener('click', setPresetAlongZ);
+document.getElementById('btn-diagonal').addEventListener('click', setPresetDiagonal);
+document.getElementById('btn-in-plane').addEventListener('click', setPresetInPlane);
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  playing = !playing;
+  document.getElementById('btn-play').textContent = playing ? '⏸ Pause' : '▶ Play Simulation';
+});
+
+document.getElementById('btn-clear-trail').addEventListener('click', () => {
+  trailPoints = [];
+  updateTrail();
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  resetParticle();
+  velocity.set(1, 0, 0);
+  playing = false;
+  charge = 0.5;
+  fieldMag = 1.0;
+  speedMul = 0.8;
+  document.getElementById('btn-play').textContent = '▶ Play Simulation';
+  document.getElementById('sl-speed').value = 8;
+  document.getElementById('sl-charge').value = 5;
+  document.getElementById('sl-field').value = 10;
+  document.getElementById('sl-vx').value = 10;
+  document.getElementById('sl-vz').value = 0;
+  document.getElementById('sl-speed-val').textContent = '0.8×';
+  document.getElementById('sl-charge-val').textContent = '+0.5';
+  document.getElementById('sl-field-val').textContent = '1.0';
+  document.getElementById('sl-vx-val').textContent = '1.0';
+  document.getElementById('sl-vz-val').textContent = '0.0';
+  document.getElementById('status').className = 'status-box status-info';
+  document.getElementById('status').innerHTML =
+    '<b>The Cyclotron Plane:</b><br><br>' +
+    'A magnetic field is not a forest of arrows—it is an ocean of tiny spinning ' +
+    '<span style="color:#60a5fa">bivector eddies</span> (xz-planes).<br><br>' +
+    'When a charged particle enters, its velocity\'s <em>in-plane component</em> is captured by ' +
+    'the inner product and rotated 90° within the plane. The <em>out-of-plane component</em> drifts unaffected.<br><br>' +
+    'Try the three presets to see: pure drift, helical motion, and circular orbit.';
+  document.getElementById('verdict').innerHTML =
+    '<span style="color:#60a5fa">B = e₁₂</span>' +
+    '&nbsp;→ bivector eddy field' +
+    '&nbsp;&nbsp;|&nbsp;&nbsp;' +
+    '<span style="color:#ef4444">F = −q(v · B)</span>' +
+    '&nbsp;→ inner product force';
+});
+
+// Slider bindings
+document.getElementById('sl-speed').addEventListener('input', function() {
+  speedMul = this.value / 10;
+  document.getElementById('sl-speed-val').textContent = speedMul.toFixed(1) + '×';
+});
+document.getElementById('sl-charge').addEventListener('input', function() {
+  charge = this.value / 10;
+  document.getElementById('sl-charge-val').textContent = (charge >= 0 ? '+' : '') + charge.toFixed(1);
+});
+document.getElementById('sl-field').addEventListener('input', function() {
+  fieldMag = this.value / 10;
+  document.getElementById('sl-field-val').textContent = fieldMag.toFixed(1);
+});
+document.getElementById('sl-vx').addEventListener('input', function() {
+  const vx = this.value / 10;
+  document.getElementById('sl-vx-val').textContent = vx.toFixed(1);
+  velocity.x = vx;
+});
+document.getElementById('sl-vz').addEventListener('input', function() {
+  const vz = this.value / 10;
+  document.getElementById('sl-vz-val').textContent = vz.toFixed(1);
+  velocity.y = vz;  // y in Three.js = "up" = along field line = e3 in physics
+});
+
+// ─── Resize ───
+function resize() {
+  const rect = container.getBoundingClientRect();
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─── Physics step (RK4 integrator) ───
+function rk4Step(pos, vel, dt) {
+  const k1v = computeForce(vel);
+  const k1x = vel.clone();
+
+  const v2 = vel.clone().add(k1v.clone().multiplyScalar(dt/2));
+  const k2v = computeForce(v2);
+  const k2x = v2.clone();
+
+  const v3 = vel.clone().add(k2v.clone().multiplyScalar(dt/2));
+  const k3v = computeForce(v3);
+  const k3x = v3.clone();
+
+  const v4 = vel.clone().add(k3v.clone().multiplyScalar(dt));
+  const k4v = computeForce(v4);
+  const k4x = v4.clone();
+
+  const newVel = vel.clone().add(
+    k1v.add(k2v.multiplyScalar(2)).add(k3v.multiplyScalar(2)).add(k4v).multiplyScalar(dt / 6)
+  );
+  const newPos = pos.clone().add(
+    k1x.add(k2x.multiplyScalar(2)).add(k3x.multiplyScalar(2)).add(k4x).multiplyScalar(dt / 6)
+  );
+
+  return { pos: newPos, vel: newVel };
+}
+
+// ─── Animation ───
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+
+  // Spin eddies
+  const spinSpeed = fieldMag * 1.5;
+  for (const eddy of eddies) {
+    eddy.rotation.y += spinSpeed * dt;
+  }
+
+  // Physics simulation
+  if (playing) {
+    const physDt = dt * speedMul;
+    const substeps = 4;
+    const subDt = physDt / substeps;
+
+    for (let i = 0; i < substeps; i++) {
+      const result = rk4Step(particlePos, velocity, subDt);
+      particlePos.copy(result.pos);
+      velocity.copy(result.vel);
+
+      // Record trail
+      trailPoints.push(particlePos.clone());
+      if (trailPoints.length > MAX_TRAIL) trailPoints.shift();
+    }
+
+    simTime += physDt;
+    updateTrail();
+  }
+
+  // Update particle visual
+  particleMesh.position.copy(particlePos);
+  glowMesh.position.copy(particlePos);
+  glowMat.opacity = 0.15 + 0.05 * Math.sin(simTime * 5);
+
+  // Update velocity arrow
+  removeArrow(velocityArrow);
+  velocityArrow = null;
+  const vLen = velocity.length();
+  if (vLen > 0.02) {
+    velocityArrow = makeArrow(velocity, particlePos, vLen * 1.5, 0x22c55e);
+    if (velocityArrow) scene.add(velocityArrow);
+  }
+
+  // Update force arrow
+  removeArrow(forceArrow);
+  forceArrow = null;
+  const force = computeForce(velocity);
+  const fLen = force.length();
+  if (fLen > 0.02) {
+    forceArrow = makeArrow(force, particlePos, fLen * 1.5, 0xef4444, 0.25, 0.1);
+    if (forceArrow) scene.add(forceArrow);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// ─── Init ───
+resetParticle();
+animate();
+
+</script>
+</body>
+</html>

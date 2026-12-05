@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§1.4 The Shape-Shifting Bivector — Shear Invariance of a∧b</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #a78bfa, #6366f1, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 380px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 12px;
+  }
+
+  /* Slider */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row label {
+    font-size: 12px;
+    color: #999;
+    width: 130px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #a78bfa;
+    height: 4px;
+  }
+  .slider-row .val {
+    font-size: 12px;
+    color: #a78bfa;
+    width: 55px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Buttons */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-preset {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-preset:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .btn-preset.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.3);
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Readout */
+  .readout {
+    font-size: 13px;
+    line-height: 1.8;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout .label {
+    color: #888;
+    display: inline-block;
+    width: 130px;
+  }
+  .readout .value {
+    font-weight: 600;
+  }
+  .readout .shear-val { color: #38bdf8; }
+  .readout .area-val { color: #a78bfa; }
+  .readout .bivector-val { color: #f59e0b; }
+  .readout .invariant-val { color: #22c55e; }
+
+  /* Insight */
+  .insight-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.2);
+    color: #c4b5fd;
+  }
+  .insight-box.circle-mode {
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.2);
+    color: #86efac;
+  }
+
+  /* Mode toggle */
+  .mode-toggle {
+    display: flex;
+    gap: 4px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 8px 0;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: #888;
+    transition: all 0.2s ease;
+  }
+  .mode-btn.active {
+    background: rgba(167,139,250,0.2);
+    color: #a78bfa;
+    box-shadow: 0 1px 6px rgba(167,139,250,0.15);
+  }
+  .mode-btn:hover:not(.active) {
+    color: #bbb;
+  }
+
+  /* ── Canvas ── */
+  #canvas-container {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── Equation overlay ── */
+  .equation-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 28px;
+    background: rgba(10, 10, 18, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .eq-label { color: #888; }
+  .eq-result { color: #22c55e; font-weight: 700; }
+  .eq-area { color: #a78bfa; }
+
+  /* Invariance badge */
+  .invariance-badge {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 5;
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+  .invariance-badge.invariant {
+    background: rgba(34,197,94,0.12);
+    border: 1px solid rgba(34,197,94,0.3);
+    color: #22c55e;
+    box-shadow: 0 0 20px rgba(34,197,94,0.1);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§1.4 The Shape-Shifting Bivector — Shear Invariance of a∧b</h1>
+  <p>Drag the shear slider to deform the parallelogram · The bivector never changes</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Controls</h3>
+      <div class="slider-row">
+        <label>Shear t</label>
+        <input type="range" id="shear-slider" min="-3.0" max="3.0" step="0.02" value="0">
+        <span class="val" id="shear-val">0.00</span>
+      </div>
+      <div class="slider-row">
+        <label>|e₁| magnitude</label>
+        <input type="range" id="mag1-slider" min="0.3" max="2.5" step="0.05" value="1.0">
+        <span class="val" id="mag1-val">1.00</span>
+      </div>
+      <div class="slider-row">
+        <label>|e₂| magnitude</label>
+        <input type="range" id="mag2-slider" min="0.3" max="2.5" step="0.05" value="1.0">
+        <span class="val" id="mag2-val">1.00</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Display Mode</h3>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="mode-para">Parallelogram</button>
+        <button class="mode-btn" id="mode-circle">Circle</button>
+        <button class="mode-btn" id="mode-both">Both</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Quick Presets</h3>
+      <button class="btn btn-preset" id="btn-square">t = 0 — Unit Square</button>
+      <button class="btn btn-preset" id="btn-shear1">t = 1 — Moderate Shear</button>
+      <button class="btn btn-preset" id="btn-shear2">t = 2 — Extreme Shear</button>
+      <button class="btn btn-preset" id="btn-animate">▶ Animate — Breathe Through Shear</button>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>e₁</b> — fixed unit vector (along x-axis)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#38bdf8"></span>
+        <span><b>v(t)</b> = e₂ + t·e₁ — sheared vector</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:rgba(167,139,250,0.6)"></span>
+        <span>Parallelogram / circle — equal-area bivector</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span>Invariant bivector value (always e₁∧e₂)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Algebraic Readout</h3>
+      <div class="readout">
+        <div><span class="label">Shear t =</span> <span class="value shear-val" id="r-shear">0.00</span></div>
+        <div><span class="label">v(t) =</span> <span class="value shear-val" id="r-vt">e₂</span></div>
+        <div><span class="label">Parallelogram Area =</span> <span class="value area-val" id="r-area">1.000</span></div>
+        <div><span class="label">e₁ ∧ v(t) =</span> <span class="value invariant-val" id="r-bivector">1.000 e₁₂</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Insight</h3>
+      <div class="insight-box" id="insight">
+        <b>Shape Independence Principle:</b> The algebraic bivector e₁∧v(t) is <em>always</em> equal to e₁∧e₂, regardless of how violently the parallelogram deforms.<br><br>
+        The component t·e₁ is <em>annihilated</em> by the wedge product because e₁∧e₁ = 0. A bivector has area and orientation, but <b>no intrinsic shape</b>.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Canvas viewport -->
+  <div id="canvas-container">
+    <canvas id="main-canvas"></canvas>
+
+    <div class="equation-overlay" id="equation">
+      <span class="eq-label">e₁ ∧ v(t) = e₁ ∧ (e₂ + t·e₁) = </span>
+      <span class="eq-result" id="eq-result">1.000 e₁₂</span>
+      <span class="eq-label"> &nbsp; Area = </span>
+      <span class="eq-area" id="eq-area">1.000</span>
+    </div>
+
+    <div class="invariance-badge invariant" id="badge">
+      ✓ INVARIANT: B = e₁∧e₂
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Constants ───
+const COLORS = {
+  vecE1:    '#ef4444',
+  vecV:     '#38bdf8',
+  bivector: '#a78bfa',
+  circle:   '#22c55e',
+  grid:     '#1a1a2e',
+  gridLine: '#222240',
+  bg:       '#0a0a12',
+  text:     '#888',
+  textBright: '#e0e0e8',
+};
+
+// ─── State ───
+let shearT = 0;
+let magE1 = 1.0;
+let magE2 = 1.0;
+let displayMode = 'parallelogram'; // 'parallelogram', 'circle', 'both'
+let animating = false;
+
+// ─── Canvas Setup ───
+const canvas = document.getElementById('main-canvas');
+const ctx = canvas.getContext('2d');
+const container = document.getElementById('canvas-container');
+
+function resize() {
+  const rect = container.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─── Coordinate system ───
+function getTransform() {
+  const rect = container.getBoundingClientRect();
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const scale = Math.min(rect.width, rect.height) * 0.22;
+  return { cx, cy, scale };
+}
+
+function toScreen(x, y) {
+  const { cx, cy, scale } = getTransform();
+  return [cx + x * scale, cy - y * scale];
+}
+
+// ─── Drawing helpers ───
+function drawGrid() {
+  const { cx, cy, scale } = getTransform();
+  const rect = container.getBoundingClientRect();
+  ctx.strokeStyle = COLORS.gridLine;
+  ctx.lineWidth = 0.5;
+
+  for (let i = -6; i <= 6; i++) {
+    const [sx, sy] = toScreen(i, 0);
+    ctx.beginPath();
+    ctx.moveTo(sx, 0);
+    ctx.lineTo(sx, rect.height);
+    ctx.stroke();
+
+    const [sx2, sy2] = toScreen(0, i);
+    ctx.beginPath();
+    ctx.moveTo(0, sy2);
+    ctx.lineTo(rect.width, sy2);
+    ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, cy);
+  ctx.lineTo(rect.width, cy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, 0);
+  ctx.lineTo(cx, rect.height);
+  ctx.stroke();
+
+  // Axis labels
+  ctx.font = '13px Inter, sans-serif';
+  ctx.fillStyle = COLORS.text;
+  ctx.textAlign = 'center';
+  const [ex, ey] = toScreen(3.5, 0);
+  ctx.fillText('e₁', ex, ey + 20);
+  const [e2x, e2y] = toScreen(0, 3.5);
+  ctx.fillText('e₂', e2x - 20, e2y + 5);
+}
+
+function drawArrow(x0, y0, x1, y1, color, lineWidth = 3, label = '', labelOffset = 22) {
+  const [sx0, sy0] = toScreen(x0, y0);
+  const [sx1, sy1] = toScreen(x1, y1);
+
+  const dx = sx1 - sx0;
+  const dy = sy1 - sy0;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  if (len < 1) return;
+
+  const ux = dx / len;
+  const uy = dy / len;
+
+  // Shaft
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  ctx.moveTo(sx0, sy0);
+  ctx.lineTo(sx1 - ux * 12, sy1 - uy * 12);
+  ctx.stroke();
+
+  // Arrowhead
+  const headLen = 16;
+  const headAngle = Math.PI / 7;
+  const angle = Math.atan2(dy, dx);
+  ctx.beginPath();
+  ctx.fillStyle = color;
+  ctx.moveTo(sx1, sy1);
+  ctx.lineTo(sx1 - headLen * Math.cos(angle - headAngle), sy1 - headLen * Math.sin(angle - headAngle));
+  ctx.lineTo(sx1 - headLen * 0.6 * Math.cos(angle), sy1 - headLen * 0.6 * Math.sin(angle));
+  ctx.lineTo(sx1 - headLen * Math.cos(angle + headAngle), sy1 - headLen * Math.sin(angle + headAngle));
+  ctx.closePath();
+  ctx.fill();
+
+  // Label
+  if (label) {
+    ctx.font = 'bold 15px Inter, sans-serif';
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const perpX = -uy * labelOffset;
+    const perpY = ux * labelOffset;
+    const midX = (sx0 + sx1) / 2 + perpX;
+    const midY = (sy0 + sy1) / 2 + perpY;
+    ctx.fillText(label, midX, midY);
+  }
+}
+
+function drawParallelogram(e1x, e1y, vx, vy, alpha) {
+  if (alpha < 0.01) return;
+  const [s0x, s0y] = toScreen(0, 0);
+  const [sax, say] = toScreen(e1x, e1y);
+  const [sbx, sby] = toScreen(vx, vy);
+  const [sabx, saby] = toScreen(e1x + vx, e1y + vy);
+
+  // Fill
+  ctx.beginPath();
+  ctx.moveTo(s0x, s0y);
+  ctx.lineTo(sax, say);
+  ctx.lineTo(sabx, saby);
+  ctx.lineTo(sbx, sby);
+  ctx.closePath();
+  ctx.fillStyle = `rgba(167, 139, 250, ${0.18 * alpha})`;
+  ctx.fill();
+
+  // Border
+  ctx.strokeStyle = `rgba(167, 139, 250, ${0.6 * alpha})`;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Orientation arc
+  if (alpha > 0.1) {
+    drawOrientationArc(e1x, e1y, vx, vy, alpha, COLORS.bivector);
+  }
+}
+
+function drawCircle(area, alpha) {
+  if (alpha < 0.01 || area < 0.001) return;
+  const [ox, oy] = toScreen(0, 0);
+  const { scale } = getTransform();
+  const radius = Math.sqrt(area / Math.PI) * scale;
+
+  // Glow
+  const glow = ctx.createRadialGradient(ox, oy, 0, ox, oy, radius * 1.4);
+  glow.addColorStop(0, `rgba(34, 197, 94, ${0.1 * alpha})`);
+  glow.addColorStop(0.7, `rgba(34, 197, 94, ${0.05 * alpha})`);
+  glow.addColorStop(1, 'rgba(34, 197, 94, 0)');
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius * 1.4, 0, Math.PI * 2);
+  ctx.fillStyle = glow;
+  ctx.fill();
+
+  // Circle fill
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(34, 197, 94, ${0.12 * alpha})`;
+  ctx.fill();
+  ctx.strokeStyle = `rgba(34, 197, 94, ${0.7 * alpha})`;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Spinning orientation marker
+  const now = performance.now() / 1000;
+  const spinAngle = now * 1.2;
+  const markerLen = radius * 0.2;
+  const tipX = ox + radius * Math.cos(spinAngle);
+  const tipY = oy - radius * Math.sin(spinAngle);
+  const tangentAngle = spinAngle + Math.PI / 2;
+  
+  ctx.beginPath();
+  ctx.fillStyle = `rgba(34, 197, 94, ${0.8 * alpha})`;
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(
+    tipX - markerLen * Math.cos(tangentAngle - 0.35),
+    tipY + markerLen * Math.sin(tangentAngle - 0.35)
+  );
+  ctx.lineTo(
+    tipX - markerLen * Math.cos(tangentAngle + 0.35),
+    tipY + markerLen * Math.sin(tangentAngle + 0.35)
+  );
+  ctx.closePath();
+  ctx.fill();
+
+  // Area label inside circle
+  ctx.font = 'bold 13px Inter, sans-serif';
+  ctx.fillStyle = `rgba(34, 197, 94, ${0.9 * alpha})`;
+  ctx.textAlign = 'center';
+  ctx.fillText(`Area = ${area.toFixed(3)}`, ox, oy + radius + 22);
+}
+
+function drawOrientationArc(ax, ay, bx, by, alpha, color) {
+  const { cx, cy, scale } = getTransform();
+  const angleA = Math.atan2(ay, ax);
+  const angleB = Math.atan2(by, bx);
+  const radius = scale * 0.22;
+  const [ox, oy] = toScreen(0, 0);
+
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius, -angleA, -angleB, angleB > angleA ? true : false);
+  ctx.strokeStyle = `rgba(167, 139, 250, ${0.6 * alpha})`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Small arrowhead
+  const endAngle = -angleB;
+  const arrowSize = 8;
+  const tangentAngle = angleB > angleA ? endAngle - Math.PI / 2 : endAngle + Math.PI / 2;
+  const tipX = ox + radius * Math.cos(endAngle);
+  const tipY = oy + radius * Math.sin(endAngle);
+  ctx.beginPath();
+  ctx.fillStyle = `rgba(167, 139, 250, ${0.6 * alpha})`;
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(tipX - arrowSize * Math.cos(tangentAngle - 0.4), tipY - arrowSize * Math.sin(tangentAngle - 0.4));
+  ctx.lineTo(tipX - arrowSize * Math.cos(tangentAngle + 0.4), tipY - arrowSize * Math.sin(tangentAngle + 0.4));
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Draw "ghost" original square for comparison
+function drawGhostSquare(e1x, e1y, e2x, e2y, alpha) {
+  if (alpha < 0.01) return;
+  const [s0x, s0y] = toScreen(0, 0);
+  const [sax, say] = toScreen(e1x, e1y);
+  const [sbx, sby] = toScreen(e2x, e2y);
+  const [sabx, saby] = toScreen(e1x + e2x, e1y + e2y);
+
+  ctx.beginPath();
+  ctx.moveTo(s0x, s0y);
+  ctx.lineTo(sax, say);
+  ctx.lineTo(sabx, saby);
+  ctx.lineTo(sbx, sby);
+  ctx.closePath();
+  ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 * alpha})`;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 5]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+
+// ─── Main render ───
+function render() {
+  const rect = container.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  drawGrid();
+
+  // e1 vector
+  const e1x = magE1, e1y = 0;
+  // v(t) = e2 + t*e1
+  const vx = shearT * magE1, vy = magE2;
+  // The original e2
+  const e2x = 0, e2y = magE2;
+
+  // Computed bivector: e1 ∧ v(t) = e1 ∧ (e2 + t*e1) = e1∧e2 + t*(e1∧e1) = e1∧e2
+  // Area of the parallelogram = |e1| * |v(t)| * sin(angle between them)
+  // = |e1 x v(t)| = |e1x * vy - e1y * vx| = |magE1 * magE2|
+  const bivectorCoeff = magE1 * magE2;
+  const paraArea = bivectorCoeff; // always = |e1|*|e2|
+
+  // Draw ghost of the original square (when sheared)
+  if (Math.abs(shearT) > 0.05) {
+    drawGhostSquare(e1x, e1y, e2x, e2y, 0.6);
+  }
+
+  // Draw shapes based on mode
+  if (displayMode === 'parallelogram' || displayMode === 'both') {
+    drawParallelogram(e1x, e1y, vx, vy, 1.0);
+  }
+  if (displayMode === 'circle' || displayMode === 'both') {
+    drawCircle(paraArea, displayMode === 'both' ? 0.7 : 1.0);
+  }
+
+  // Draw vectors
+  drawArrow(0, 0, e1x, e1y, COLORS.vecE1, 3, 'e₁', 22);
+  drawArrow(0, 0, vx, vy, COLORS.vecV, 3, 'v(t)', 22);
+
+  // Draw faint e2 reference if sheared
+  if (Math.abs(shearT) > 0.05) {
+    const [s0x, s0y] = toScreen(0, 0);
+    const [se2x, se2y] = toScreen(e2x, e2y);
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.moveTo(s0x, s0y);
+    ctx.lineTo(se2x, se2y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = '12px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.textAlign = 'left';
+    ctx.fillText('e₂', se2x + 8, se2y);
+  }
+
+  // ─── Update UI ───
+  document.getElementById('r-shear').textContent = shearT.toFixed(2);
+  
+  let vtStr = 'e₂';
+  if (Math.abs(shearT) > 0.001) {
+    vtStr = `e₂ ${shearT >= 0 ? '+' : '−'} ${Math.abs(shearT).toFixed(2)}·e₁`;
+  }
+  document.getElementById('r-vt').textContent = vtStr;
+  document.getElementById('r-area').textContent = paraArea.toFixed(3);
+  document.getElementById('r-bivector').textContent = bivectorCoeff.toFixed(3) + ' e₁₂';
+
+  // Equation overlay
+  document.getElementById('eq-result').textContent = bivectorCoeff.toFixed(3) + ' e₁₂';
+  document.getElementById('eq-area').textContent = paraArea.toFixed(3);
+
+  // Insight
+  const insight = document.getElementById('insight');
+  if (displayMode === 'circle') {
+    insight.className = 'insight-box circle-mode';
+    insight.innerHTML = '<b>The Circular Epiphany:</b> The parallelogram has been replaced by a perfect circle of <em>equal area</em>.<br><br>' +
+      'The spinning arrow shows the orientation (circulation). A bivector is a fluid, oriented areal magnitude, completely unbound by the specific vectors used to construct it.';
+  } else if (Math.abs(shearT) < 0.05) {
+    insight.className = 'insight-box';
+    insight.innerHTML = '<b>Starting Position:</b> t = 0 — the bivector is a clean unit square.<br><br>' +
+      'Drag the shear slider to deform the shape. Watch how the <em>algebra</em> remains invariant because <b>e₁∧e₁ = 0</b> annihilates the shear component.';
+  } else if (Math.abs(shearT) > 2) {
+    insight.className = 'insight-box';
+    insight.innerHTML = '<b>Extreme Deformation (t = ' + shearT.toFixed(1) + '):</b> The parallelogram is violently skewed.<br><br>' +
+      'Yet e₁∧v(t) = e₁∧e₂ <b>exactly</b>. The algebraic bivector is utterly impervious to shearing. Switch to "Circle" mode to see the <em>true</em> geometric identity of this bivector.';
+  } else {
+    insight.className = 'insight-box';
+    insight.innerHTML = '<b>Shape Independence:</b> The parallelogram is deforming, but the algebraic result <b>never changes</b>.<br><br>' +
+      'The shear term t·e₁ is annihilated: e₁∧(t·e₁) = t·(e₁∧e₁) = 0. The bivector only "sees" the component of v(t) that is <em>perpendicular</em> to e₁.';
+  }
+}
+
+// ─── Animation ───
+let lastTime = 0;
+function animationLoop(time) {
+  if (animating) {
+    const dt = (time - lastTime) / 1000;
+    shearT += 0.8 * dt * (Math.sin(time / 2000) > 0 ? 1 : -1);
+    shearT = Math.max(-3, Math.min(3, shearT));
+    if (Math.abs(shearT) >= 2.98) {
+      // Bounce: use sinusoidal
+      shearT = 3.0 * Math.sin(time / 1500);
+    }
+    document.getElementById('shear-slider').value = shearT.toFixed(2);
+    document.getElementById('shear-val').textContent = shearT.toFixed(2);
+  }
+  lastTime = time;
+  render();
+  requestAnimationFrame(animationLoop);
+}
+requestAnimationFrame(animationLoop);
+
+// ─── Event handlers ───
+const shearSlider = document.getElementById('shear-slider');
+const shearVal = document.getElementById('shear-val');
+const mag1Slider = document.getElementById('mag1-slider');
+const mag1Val = document.getElementById('mag1-val');
+const mag2Slider = document.getElementById('mag2-slider');
+const mag2Val = document.getElementById('mag2-val');
+
+shearSlider.addEventListener('input', () => {
+  shearT = parseFloat(shearSlider.value);
+  shearVal.textContent = shearT.toFixed(2);
+  animating = false;
+  updatePresetButtons();
+});
+
+mag1Slider.addEventListener('input', () => {
+  magE1 = parseFloat(mag1Slider.value);
+  mag1Val.textContent = magE1.toFixed(2);
+});
+
+mag2Slider.addEventListener('input', () => {
+  magE2 = parseFloat(mag2Slider.value);
+  mag2Val.textContent = magE2.toFixed(2);
+});
+
+// Mode toggle
+document.getElementById('mode-para').addEventListener('click', () => setMode('parallelogram'));
+document.getElementById('mode-circle').addEventListener('click', () => setMode('circle'));
+document.getElementById('mode-both').addEventListener('click', () => setMode('both'));
+
+function setMode(mode) {
+  displayMode = mode;
+  document.getElementById('mode-para').classList.toggle('active', mode === 'parallelogram');
+  document.getElementById('mode-circle').classList.toggle('active', mode === 'circle');
+  document.getElementById('mode-both').classList.toggle('active', mode === 'both');
+}
+
+// Presets
+function setShear(t) {
+  shearT = t;
+  shearSlider.value = t;
+  shearVal.textContent = t.toFixed(2);
+  animating = false;
+  updatePresetButtons();
+}
+
+function updatePresetButtons() {
+  document.getElementById('btn-square').classList.toggle('active', shearT === 0 && !animating);
+  document.getElementById('btn-shear1').classList.toggle('active', shearT === 1 && !animating);
+  document.getElementById('btn-shear2').classList.toggle('active', shearT === 2 && !animating);
+  document.getElementById('btn-animate').classList.toggle('active', animating);
+  document.getElementById('btn-animate').textContent = animating ? '⏸ Stop Animation' : '▶ Animate — Breathe Through Shear';
+}
+
+document.getElementById('btn-square').addEventListener('click', () => setShear(0));
+document.getElementById('btn-shear1').addEventListener('click', () => setShear(1));
+document.getElementById('btn-shear2').addEventListener('click', () => setShear(2));
+document.getElementById('btn-animate').addEventListener('click', () => {
+  animating = !animating;
+  updatePresetButtons();
+});
+
+updatePresetButtons();
+</script>
+
+</body>
+</html>

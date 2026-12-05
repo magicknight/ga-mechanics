@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§4.1 The Coordinate-Free Kinematic Canvas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #050505; color: #e0e0e8; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 16px 24px; background: linear-gradient(135deg, #0a0a0f 0%, #151520 100%); border-bottom: 1px solid rgba(255,255,255,0.06); z-index: 10; flex-shrink: 0; }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; background: linear-gradient(90deg, #60a5fa, #c084fc); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  header p { font-size: 12px; color: #888; margin-top: 2px; }
+  .main { flex: 1; display: flex; min-height: 0; }
+  .panel { width: 340px; flex-shrink: 0; padding: 20px; background: #0a0a0f; border-right: 1px solid rgba(255,255,255,0.06); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 14px; }
+  .card h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #8b8ba0; margin-bottom: 10px; }
+  
+  .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; line-height: 1.5; }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  
+  .status-box { padding: 12px; border-radius: 8px; font-size: 12px; line-height: 1.6; transition: all 0.4s ease; }
+  .status-info { background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.2); color: #93c5fd; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e0e0e8; margin-bottom: 8px; cursor: pointer; }
+  
+  #three-canvas { flex: 1; min-width: 0; position: relative; }
+  .math-overlay { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(10,10,18,0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 24px; font-size: 14px; z-index: 5; backdrop-filter: blur(8px); text-align: center; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§4.1 The Coordinate-Free Kinematic Canvas</h1>
+  <p>The Surviving Vectors: Position (r), Velocity (v), and Force (F) in an absolute void</p>
+</header>
+
+<div class="main">
+  <div class="panel">
+    <div class="card">
+      <h3>Controls</h3>
+      <label class="checkbox-row">
+        <input type="checkbox" id="check-r" checked> Show Position (r)
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="check-v" checked> Show Velocity (v)
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="check-f" checked> Show Force/Acc (F/a)
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="check-path" checked> Show Particle Path
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#fff; border:1px solid #aaa"></span>
+        <span><b>Origin</b> — Arbitrary Absolute Reference</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#3b82f6"></span>
+        <span><b>Position (r)</b> — The Absolute Arrow</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span><b>Velocity (v)</b> — The Kinematic Tangent</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>Force (F)</b> — The translational push</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Analysis</h3>
+      <div class="status-box status-info" id="status-panel">
+        Rotate the camera to observe the vectors. Notice the complete absence of axes or grids. Space is completely metric and invariant; coordinate systems are an illusion.
+      </div>
+    </div>
+  </div>
+
+  <div id="three-canvas">
+    <div class="math-overlay" id="math-overlay">
+      <span style="color:#3b82f6">r</span> ∈ M¹ &nbsp;|&nbsp; 
+      <span style="color:#22c55e">v = dr/dt</span> ∈ M¹ &nbsp;|&nbsp; 
+      <span style="color:#ef4444">F = md²r/dt²</span> ∈ M¹
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x050505, 1);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(10, 8, 12);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.target.set(0, 0, 0);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+
+// No grids, no axes! Just pure void.
+
+// Origin marker (the absolute reference)
+const originGeo = new THREE.SphereGeometry(0.15, 32, 32);
+const originMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const originMarker = new THREE.Mesh(originGeo, originMat);
+scene.add(originMarker);
+
+// Particle marker
+const particleGeo = new THREE.SphereGeometry(0.2, 32, 32);
+const particleMat = new THREE.MeshBasicMaterial({ color: 0xcccccc });
+const particleMarker = new THREE.Mesh(particleGeo, particleMat);
+scene.add(particleMarker);
+
+// Generate smooth parametric path
+const numPoints = 300;
+const points = [];
+for (let i = 0; i <= numPoints; i++) {
+    const t = (i / numPoints) * Math.PI * 2;
+    // Lissajous-like knot
+    const x = Math.sin(t * 3) * 4;
+    const y = Math.cos(t * 2) * 3;
+    const z = Math.sin(t * 4) * 4;
+    points.push(new THREE.Vector3(x, y, z));
+}
+const curve = new THREE.CatmullRomCurve3(points, true);
+
+const pathGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.floor(numPoints*2)));
+const pathMat = new THREE.LineBasicMaterial({ color: 0x444455, transparent: true, opacity: 0.6 });
+const pathLine = new THREE.Line(pathGeo, pathMat);
+scene.add(pathLine);
+
+// Arrow helpers
+function makeArrow(color) {
+    return new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 1, color, 0.4, 0.15);
+}
+
+const arrowR = makeArrow(0x3b82f6); // Position
+const arrowV = makeArrow(0x22c55e); // Velocity
+const arrowA = makeArrow(0xef4444); // Acceleration / Force
+
+scene.add(arrowR);
+scene.add(arrowV);
+scene.add(arrowA);
+
+// UI integration
+const chkR = document.getElementById('check-r');
+const chkV = document.getElementById('check-v');
+const chkF = document.getElementById('check-f');
+const chkPath = document.getElementById('check-path');
+
+chkR.addEventListener('change', e => arrowR.visible = e.target.checked);
+chkV.addEventListener('change', e => arrowV.visible = e.target.checked);
+chkF.addEventListener('change', e => arrowA.visible = e.target.checked);
+chkPath.addEventListener('change', e => pathLine.visible = e.target.checked);
+
+let time = 0;
+
+function resize() {
+  const r = container.getBoundingClientRect();
+  camera.aspect = r.width / r.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(r.width, r.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  
+  time += 0.0015;
+  const u = (time % 1.0);
+  
+  // Pos
+  const pos = curve.getPointAt(u);
+  particleMarker.position.copy(pos);
+  
+  // R vector (from origin to pos)
+  arrowR.position.set(0,0,0);
+  arrowR.setDirection(pos.clone().normalize());
+  arrowR.setLength(pos.length(), 0.5, 0.15);
+  
+  // Tangent / Velocity
+  const tang = curve.getTangentAt(u);
+  arrowV.position.copy(pos);
+  arrowV.setDirection(tang);
+  arrowV.setLength(3.0, 0.5, 0.15); // scaled for visibility
+  
+  // Acceleration / Force (derivative of tangent)
+  const dt = 0.005;
+  let u_prev = u - dt; if(u_prev < 0) u_prev += 1.0;
+  let u_next = u + dt; if(u_next > 1) u_next -= 1.0;
+  
+  const v_prev = curve.getTangentAt(u_prev);
+  const v_next = curve.getTangentAt(u_next);
+  
+  const acc = new THREE.Vector3().subVectors(v_next, v_prev).divideScalar(2 * dt);
+  const accLen = acc.length() * 0.15; // scaled down
+  
+  if (acc.length() > 0.001) {
+    arrowA.position.copy(pos);
+    arrowA.setDirection(acc.clone().normalize());
+    arrowA.setLength(accLen, 0.5, 0.15);
+  }
+  
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

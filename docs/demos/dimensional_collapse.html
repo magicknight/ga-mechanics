@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§2.1 Dimensional Collapse — Cross Product vs. Bivector</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #7ec8e3, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 360px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 12px;
+  }
+
+  /* Controls */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 20px rgba(99,102,241,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-primary.active {
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    box-shadow: 0 2px 12px rgba(239,68,68,0.3);
+  }
+  .btn-primary.active:hover {
+    box-shadow: 0 4px 20px rgba(239,68,68,0.5);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  /* Slider */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .slider-row label {
+    font-size: 12px;
+    color: #999;
+    width: 90px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #8b5cf6;
+    height: 4px;
+  }
+  .slider-row .val {
+    font-size: 12px;
+    color: #8b5cf6;
+    width: 48px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Status messages */
+  .status-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+  }
+  .status-normal {
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.2);
+    color: #86efac;
+  }
+  .status-warning {
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.2);
+    color: #fde68a;
+  }
+  .status-dead {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    color: #fca5a5;
+  }
+  .status-victory {
+    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(96,165,250,0.2);
+    color: #93c5fd;
+  }
+
+  /* ── 3D Canvas ── */
+  #three-canvas {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  /* ── Z-scale indicator overlay ── */
+  .z-indicator {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: rgba(10,10,18,0.85);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+    min-width: 160px;
+  }
+  .z-indicator .z-label {
+    color: #8b8ba0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .z-indicator .z-value {
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: color 0.3s;
+  }
+  .z-indicator .z-bar {
+    margin-top: 8px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .z-indicator .z-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #ef4444, #8b5cf6);
+    transition: width 0.1s;
+  }
+
+  /* ── Math overlay ── */
+  .math-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,10,18,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-size: 14px;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+    text-align: center;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+  }
+
+  /* Step indicators */
+  .steps {
+    display: flex;
+    gap: 6px;
+  }
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: background 0.3s;
+  }
+  .step-dot.active { background: #8b5cf6; }
+  .step-dot.done { background: rgba(139,92,246,0.4); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§2.1 The Dimensional Collapse — Cross Product vs. Bivector</h1>
+  <p>Interactive visualization · Rotate with mouse · Scroll to zoom</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Controls</h3>
+      <button class="btn btn-primary" id="btn-squeeze">▶ Start The Squeeze</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset to 3D</button>
+    </div>
+
+    <div class="card">
+      <h3>z-Axis Scale</h3>
+      <div class="slider-row">
+        <label>Manual control</label>
+        <input type="range" id="z-slider" min="0" max="100" step="1" value="100">
+        <span class="val" id="z-slider-val">1.00</span>
+      </div>
+      <div class="slider-row">
+        <label>Spin Speed</label>
+        <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1.0">
+        <span class="val" id="speed-val">1.0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>L<sub>×</sub></b> — Cross product vector (red arrow along z)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#60a5fa"></span>
+        <span><b>L<sub>∧</sub></b> — Bivector r∧p (blue parallelogram in xy)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span><b>r</b>, <b>p</b> — Position & momentum vectors</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Status</h3>
+      <div class="status-box status-normal" id="status">
+        <b>3D Standard:</b> Both representations coexist.<br><br>
+        The red arrow <b>L<sub>×</sub></b> = r × p points along +z. The blue bivector <b>L<sub>∧</sub></b> = r ∧ p lies in the xy-plane.<br><br>
+        Click <em>"Start The Squeeze"</em> to collapse the z-dimension.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Steps</h3>
+      <div class="steps">
+        <div class="step-dot active" id="step-0"></div>
+        <div class="step-dot" id="step-1"></div>
+        <div class="step-dot" id="step-2"></div>
+        <div class="step-dot" id="step-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D viewport -->
+  <div id="three-canvas">
+    <div class="z-indicator">
+      <div class="z-label">z-Dimension</div>
+      <div class="z-value" id="z-display" style="color:#8b5cf6">1.00</div>
+      <div class="z-bar"><div class="z-bar-fill" id="z-bar-fill" style="width:100%"></div></div>
+    </div>
+    <div class="math-overlay" id="math-overlay">
+      <span style="color:#ef4444">|L<sub>×</sub>| = |r||p| sin θ</span>
+      &nbsp;&nbsp;⟷&nbsp;&nbsp;
+      <span style="color:#60a5fa">L<sub>∧</sub> = r ∧ p</span>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ─── Scene setup ───
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0a12, 1);
+renderer.shadowMap.enabled = true;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(5, 4, 6);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 0.5, 0);
+
+// ─── Lighting ───
+scene.add(new THREE.AmbientLight(0x404050, 1.5));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+dirLight.position.set(5, 8, 5);
+dirLight.castShadow = true;
+scene.add(dirLight);
+const pointLight = new THREE.PointLight(0x8b5cf6, 0.6, 20);
+pointLight.position.set(-3, 4, -3);
+scene.add(pointLight);
+
+// ─── Grid ───
+const gridHelper = new THREE.GridHelper(8, 16, 0x222240, 0x16162a);
+scene.add(gridHelper);
+
+// ─── Thin coordinate axes ───
+function makeThinAxis(dir, color, len = 4.5) {
+  const mat = new THREE.LineBasicMaterial({ color, linewidth: 1, transparent: true, opacity: 0.35 });
+  const pts = [new THREE.Vector3(0,0,0), dir.clone().multiplyScalar(len)];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(geo, mat);
+}
+const xAxis = makeThinAxis(new THREE.Vector3(1,0,0), 0xff4444);
+const yAxis = makeThinAxis(new THREE.Vector3(0,1,0), 0x44ff44);
+const zAxis = makeThinAxis(new THREE.Vector3(0,0,1), 0x4488ff);
+scene.add(xAxis); scene.add(yAxis); scene.add(zAxis);
+
+// Axis labels
+function makeAxisLabel(text, pos, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64; canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  ctx.font = 'bold 20px Inter, sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 32, 16);
+  const tex = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.5 }));
+  sprite.position.copy(pos);
+  sprite.scale.set(0.6, 0.3, 1);
+  return sprite;
+}
+const xLabel = makeAxisLabel('x', new THREE.Vector3(4.8, 0, 0), '#ff6666');
+const yLabel = makeAxisLabel('z', new THREE.Vector3(0, 4.8, 0), '#66ff66');
+const zLabel = makeAxisLabel('y', new THREE.Vector3(0, 0, 4.8), '#6688ff');
+scene.add(xLabel); scene.add(yLabel); scene.add(zLabel);
+
+// ─── State ───
+let zScale = 1.0;       // 1 = full 3D, 0 = flat 2D
+let targetZScale = 1.0;
+let spinSpeed = 1.0;
+let angle = 0;
+let animating = false;
+let squeezePhase = 'idle'; // idle, squeezing, flat
+const clock = new THREE.Clock();
+
+// ─── Vectors r and p ───
+// r along x, p at angle in xy-plane
+const rLen = 2.0;
+const pLen = 1.8;
+const pAngle = Math.PI * 0.35;  // angle of p from x-axis
+
+function getRdir(t) {
+  return new THREE.Vector3(Math.cos(t), 0, Math.sin(t));
+}
+function getPdir(t) {
+  return new THREE.Vector3(Math.cos(t + pAngle), 0, Math.sin(t + pAngle));
+}
+
+// ─── Arrow helper factory ───
+function makeArrow(dir, origin, length, color, headLen = 0.2, headWidth = 0.1) {
+  return new THREE.ArrowHelper(
+    dir.clone().normalize(), origin.clone(), length, color, headLen, headWidth
+  );
+}
+
+// r vector (green)
+const rArrow = makeArrow(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,0), rLen, 0x22c55e, 0.2, 0.1);
+scene.add(rArrow);
+
+// p vector (lime-green, slightly different shade)
+const pArrow = makeArrow(getPdir(0), new THREE.Vector3(0,0,0), pLen, 0x4ade80, 0.2, 0.1);
+scene.add(pArrow);
+
+// Cross product vector (red, pointing along y/z-axis in world = "up")
+const crossLen = rLen * pLen * Math.sin(pAngle);
+const crossArrow = makeArrow(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), crossLen, 0xef4444, 0.25, 0.12);
+scene.add(crossArrow);
+
+// ─── Bivector parallelogram (blue shaded area in xy-plane) ───
+const bivectorGroup = new THREE.Group();
+scene.add(bivectorGroup);
+
+function buildBivectorMesh() {
+  // Parallelogram from origin: 0 → r → r+p → p → 0
+  const r = getRdir(0).multiplyScalar(rLen);
+  const p = getPdir(0).multiplyScalar(pLen);
+
+  const vertices = new Float32Array([
+    0,0,0,
+    r.x, r.y, r.z,
+    r.x + p.x, r.y + p.y, r.z + p.z,
+    0,0,0,
+    r.x + p.x, r.y + p.y, r.z + p.z,
+    p.x, p.y, p.z
+  ]);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+  geo.computeVertexNormals();
+
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x60a5fa,
+    transparent: true,
+    opacity: 0.3,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+
+  return new THREE.Mesh(geo, mat);
+}
+
+let bivectorMesh = buildBivectorMesh();
+bivectorGroup.add(bivectorMesh);
+
+// Bivector border
+function buildBivectorBorder() {
+  const r = getRdir(0).multiplyScalar(rLen);
+  const p = getPdir(0).multiplyScalar(pLen);
+  const pts = [
+    new THREE.Vector3(0,0,0),
+    r,
+    new THREE.Vector3(r.x + p.x, r.y + p.y, r.z + p.z),
+    p,
+    new THREE.Vector3(0,0,0)
+  ];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.6 });
+  return new THREE.Line(geo, mat);
+}
+let bivectorBorder = buildBivectorBorder();
+bivectorGroup.add(bivectorBorder);
+
+// ─── Update functions ───
+function updateBivector(t) {
+  bivectorGroup.remove(bivectorMesh);
+  bivectorGroup.remove(bivectorBorder);
+
+  const r = getRdir(t).multiplyScalar(rLen);
+  const p = getPdir(t).multiplyScalar(pLen);
+
+  const vertices = new Float32Array([
+    0,0,0,  r.x, r.y, r.z,  r.x+p.x, r.y+p.y, r.z+p.z,
+    0,0,0,  r.x+p.x, r.y+p.y, r.z+p.z,  p.x, p.y, p.z
+  ]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x60a5fa, transparent: true, opacity: 0.3,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  bivectorMesh = new THREE.Mesh(geo, mat);
+  bivectorGroup.add(bivectorMesh);
+
+  const pts = [
+    new THREE.Vector3(0,0,0), r,
+    new THREE.Vector3(r.x+p.x, r.y+p.y, r.z+p.z), p,
+    new THREE.Vector3(0,0,0)
+  ];
+  const borderGeo = new THREE.BufferGeometry().setFromPoints(pts);
+  bivectorBorder = new THREE.Line(borderGeo, new THREE.LineBasicMaterial({
+    color: 0x60a5fa, transparent: true, opacity: 0.6
+  }));
+  bivectorGroup.add(bivectorBorder);
+}
+
+// ─── "DEAD" and "ALIVE" labels ───
+function makeTextSprite(text, color, fontSize = 48) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 32);
+  const tex = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0 }));
+  sprite.scale.set(2.0, 0.5, 1);
+  return sprite;
+}
+
+const deadLabel = makeTextSprite('VANISHED', '#ef4444');
+deadLabel.position.set(0, 2.5, 0);
+scene.add(deadLabel);
+
+const aliveLabel = makeTextSprite('SURVIVES', '#60a5fa');
+aliveLabel.position.set(0, -0.8, 0);
+scene.add(aliveLabel);
+
+// ─── UI ───
+const btnSqueeze = document.getElementById('btn-squeeze');
+const btnReset = document.getElementById('btn-reset');
+const zSlider = document.getElementById('z-slider');
+const zSliderVal = document.getElementById('z-slider-val');
+const speedSlider = document.getElementById('speed');
+const speedVal = document.getElementById('speed-val');
+const statusBox = document.getElementById('status');
+const zDisplay = document.getElementById('z-display');
+const zBarFill = document.getElementById('z-bar-fill');
+const mathOverlay = document.getElementById('math-overlay');
+
+function setStatus(phase) {
+  if (phase === 'full3d') {
+    statusBox.className = 'status-box status-normal';
+    statusBox.innerHTML = `
+      <b>3D Standard:</b> Both representations coexist.<br><br>
+      The red arrow <b>L<sub>×</sub></b> = r × p points along +z. The blue bivector <b>L<sub>∧</sub></b> = r ∧ p lies in the xy-plane.<br><br>
+      Click <em>"Start The Squeeze"</em> to collapse the z-dimension.
+    `;
+  } else if (phase === 'squeezing') {
+    statusBox.className = 'status-box status-warning';
+    statusBox.innerHTML = `
+      <b>⚠ Squeezing the z-dimension...</b><br><br>
+      Watch the red cross product arrow <b>L<sub>×</sub></b> shrinking! Its existence depends <em>entirely</em> on the z-axis being available to point into.
+    `;
+  } else if (phase === 'flat') {
+    statusBox.className = 'status-box status-dead';
+    statusBox.innerHTML = `
+      <b>🔴 2D Flatland Reached!</b><br><br>
+      The cross product arrow <b style="color:#ef4444">L<sub>×</sub></b> has <b>VANISHED</b>. Traditional physics can no longer describe this rotating system!<br><br>
+      But the blue bivector <b style="color:#60a5fa">L<sub>∧</sub></b> is <b>completely unaffected</b>. The oriented area lives entirely within the xy-plane. Rotation belongs natively to the 2D plane itself.
+    `;
+  }
+}
+
+btnSqueeze.addEventListener('click', () => {
+  if (squeezePhase === 'idle' || squeezePhase === 'full3d') {
+    squeezePhase = 'squeezing';
+    animating = true;
+    targetZScale = 0.0;
+    btnSqueeze.textContent = '⏸ Squeezing...';
+    btnSqueeze.classList.add('active');
+    setStatus('squeezing');
+    updateSteps(1);
+  }
+});
+
+btnReset.addEventListener('click', () => {
+  squeezePhase = 'idle';
+  animating = false;
+  targetZScale = 1.0;
+  zScale = 1.0;
+  zSlider.value = 100;
+  zSliderVal.textContent = '1.00';
+  btnSqueeze.textContent = '▶ Start The Squeeze';
+  btnSqueeze.classList.remove('active');
+  setStatus('full3d');
+  updateSteps(0);
+  camera.position.set(5, 4, 6);
+  controls.target.set(0, 0.5, 0);
+  controls.update();
+});
+
+zSlider.addEventListener('input', () => {
+  animating = false;
+  squeezePhase = 'manual';
+  zScale = parseInt(zSlider.value) / 100;
+  zSliderVal.textContent = zScale.toFixed(2);
+  btnSqueeze.textContent = '▶ Start The Squeeze';
+  btnSqueeze.classList.remove('active');
+  if (zScale < 0.05) {
+    setStatus('flat');
+    updateSteps(3);
+  } else if (zScale < 0.95) {
+    setStatus('squeezing');
+    updateSteps(1);
+  } else {
+    setStatus('full3d');
+    updateSteps(0);
+  }
+});
+
+speedSlider.addEventListener('input', () => {
+  spinSpeed = parseFloat(speedSlider.value);
+  speedVal.textContent = spinSpeed.toFixed(1);
+});
+
+function updateSteps(active) {
+  for (let i = 0; i < 4; i++) {
+    const dot = document.getElementById('step-' + i);
+    if (i < active) dot.className = 'step-dot done';
+    else if (i === active) dot.className = 'step-dot active';
+    else dot.className = 'step-dot';
+  }
+}
+
+// ─── Resize ───
+function resize() {
+  const rect = container.getBoundingClientRect();
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─── Y axis (the z-axis that gets squeezed) ───
+// In Three.js, Y is up. Our "z-axis to squeeze" maps to Three.js Y.
+// We'll scale the Y-axis and the cross product arrow along Y.
+
+const yAxisLineGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0,0,0),
+  new THREE.Vector3(0, 4.5, 0)
+]);
+// We already have yAxis from makeThinAxis — we'll update its scale.
+
+// ─── Animation ───
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  angle += spinSpeed * dt;
+
+  // Smooth squeeze animation
+  if (animating) {
+    zScale += (targetZScale - zScale) * 0.015;
+    if (Math.abs(zScale - targetZScale) < 0.001) {
+      zScale = targetZScale;
+      if (targetZScale === 0) {
+        squeezePhase = 'flat';
+        animating = false;
+        btnSqueeze.textContent = '✓ Flatland Reached';
+        setStatus('flat');
+        updateSteps(3);
+      }
+    }
+    // Update slider to match
+    zSlider.value = Math.round(zScale * 100);
+    zSliderVal.textContent = zScale.toFixed(2);
+  }
+
+  // Update z-display
+  zDisplay.textContent = zScale.toFixed(2);
+  zDisplay.style.color = zScale < 0.3 ? '#ef4444' : (zScale < 0.7 ? '#fbbf24' : '#8b5cf6');
+  zBarFill.style.width = (zScale * 100) + '%';
+
+  // Update vectors
+  const rDir = getRdir(angle);
+  const pDir = getPdir(angle);
+
+  rArrow.setDirection(rDir);
+  pArrow.setDirection(pDir);
+
+  // Cross product: along Y with magnitude scaled by zScale
+  const currentCrossLen = crossLen * zScale;
+  scene.remove(crossArrow);
+  if (currentCrossLen > 0.01) {
+    crossArrow.visible = true;
+    crossArrow.scale.set(1, zScale, 1);
+  } else {
+    crossArrow.visible = false;
+  }
+  scene.add(crossArrow);
+
+  // Scale the y-axis (the "z" being squeezed)
+  yAxis.scale.set(1, zScale, 1);
+  yLabel.position.y = 4.8 * zScale;
+  yLabel.material.opacity = 0.5 * zScale;
+
+  // Update bivector
+  updateBivector(angle);
+
+  // Labels visibility
+  const deadTargetOpacity = zScale < 0.05 ? 1.0 : 0.0;
+  const aliveTargetOpacity = zScale < 0.05 ? 1.0 : 0.0;
+  deadLabel.material.opacity += (deadTargetOpacity - deadLabel.material.opacity) * 0.05;
+  aliveLabel.material.opacity += (aliveTargetOpacity - aliveLabel.material.opacity) * 0.05;
+
+  // Math overlay update
+  if (zScale < 0.05) {
+    mathOverlay.innerHTML = `
+      <span style="color:#ef4444; text-decoration: line-through;">|L<sub>×</sub>| = 0 — UNDEFINED!</span>
+      &nbsp;&nbsp;⟷&nbsp;&nbsp;
+      <span style="color:#60a5fa; font-weight:600;">L<sub>∧</sub> = r ∧ p ✓ Intact!</span>
+    `;
+  } else {
+    const scaledMag = (crossLen * zScale).toFixed(2);
+    mathOverlay.innerHTML = `
+      <span style="color:#ef4444">|L<sub>×</sub>| ∝ z-scale = ${zScale.toFixed(2)}</span>
+      &nbsp;&nbsp;⟷&nbsp;&nbsp;
+      <span style="color:#60a5fa">L<sub>∧</sub> = r ∧ p (unaffected)</span>
+    `;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>

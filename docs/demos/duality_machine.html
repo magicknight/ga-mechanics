@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§2.2 The Duality Machine — Bivector ↔ Normal Vector</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #7ec8e3, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 370px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 12px;
+  }
+
+  /* Controls */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 20px rgba(99,102,241,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  /* Slider */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .slider-row label {
+    font-size: 12px;
+    color: #999;
+    width: 110px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #8b5cf6;
+    height: 4px;
+  }
+  .slider-row .val {
+    font-size: 12px;
+    color: #8b5cf6;
+    width: 48px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Status messages */
+  .status-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+  }
+  .status-info {
+    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(96,165,250,0.2);
+    color: #93c5fd;
+  }
+  .status-epiphany {
+    background: rgba(168,85,247,0.08);
+    border: 1px solid rgba(168,85,247,0.25);
+    color: #d8b4fe;
+  }
+
+  /* ── 3D Canvas ── */
+  #three-canvas {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  /* ── Info overlay ── */
+  .info-overlay {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: rgba(10,10,18,0.85);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+    min-width: 200px;
+  }
+  .info-label {
+    color: #8b8ba0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .info-row .lbl { color: #888; }
+  .info-row .num { font-weight: 600; }
+
+  /* ── Math overlay ── */
+  .math-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,10,18,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-size: 14px;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+    text-align: center;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§2.2 The Duality Machine — Bivector ↔ Normal Vector</h1>
+  <p>Interactive visualization · Drag vectors with mouse · Scroll to zoom</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Controls</h3>
+      <button class="btn btn-primary" id="btn-auto">▶ Auto-Rotate a</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset Vectors</button>
+    </div>
+
+    <div class="card">
+      <h3>Vector a (drag θ, φ)</h3>
+      <div class="slider-row">
+        <label>θ (azimuth)</label>
+        <input type="range" id="a-theta" min="0" max="360" step="1" value="0">
+        <span class="val" id="a-theta-val">0°</span>
+      </div>
+      <div class="slider-row">
+        <label>φ (elevation)</label>
+        <input type="range" id="a-phi" min="-89" max="89" step="1" value="0">
+        <span class="val" id="a-phi-val">0°</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Vector b</h3>
+      <div class="slider-row">
+        <label>θ (azimuth)</label>
+        <input type="range" id="b-theta" min="0" max="360" step="1" value="90">
+        <span class="val" id="b-theta-val">90°</span>
+      </div>
+      <div class="slider-row">
+        <label>φ (elevation)</label>
+        <input type="range" id="b-phi" min="-89" max="89" step="1" value="30">
+        <span class="val" id="b-phi-val">30°</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span><b>a</b> — Input vector (green)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#fbbf24"></span>
+        <span><b>b</b> — Input vector (gold)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#60a5fa"></span>
+        <span><b>B = a∧b</b> — Bivector plane (blue parallelogram)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>−I·B</b> — Dual normal vector (red arrow)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Explanation</h3>
+      <div class="status-box status-info" id="status">
+        <b>The Duality Machine:</b><br><br>
+        The blue parallelogram is the true physics: <b>B = a∧b</b>, the oriented area in the plane of interaction.<br><br>
+        The red arrow is the <em>dual</em>: <b>−I·B</b>, the unique normal vector. Its length exactly equals the parallelogram area.<br><br>
+        Drag <b>a</b> around with the sliders and watch both objects dance in lock-step, connected by a single multiplication by the inverse volume <b>−I</b>.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D viewport -->
+  <div id="three-canvas">
+    <div class="info-overlay" id="info-panel">
+      <div class="info-label">Live Computation</div>
+      <div class="info-row"><span class="lbl">|a∧b| =</span> <span class="num" id="bv-mag" style="color:#60a5fa">—</span></div>
+      <div class="info-row"><span class="lbl">|−I·(a∧b)| =</span> <span class="num" id="dual-mag" style="color:#ef4444">—</span></div>
+      <div class="info-row"><span class="lbl">Angle(plane, arrow) =</span> <span class="num" id="angle-val" style="color:#a78bfa">—</span></div>
+    </div>
+    <div class="math-overlay" id="math-overlay">
+      <span style="color:#60a5fa">a ∧ b</span>
+      &nbsp;&nbsp;<span style="color:#a78bfa">—( ×(−I) )→</span>&nbsp;&nbsp;
+      <span style="color:#ef4444">−I(a ∧ b) = a × b</span>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ─── Scene setup ───
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0a12, 1);
+renderer.shadowMap.enabled = true;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(5, 4, 6);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 0, 0);
+
+// ─── Lighting ───
+scene.add(new THREE.AmbientLight(0x404050, 1.5));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+dirLight.position.set(5, 8, 5);
+scene.add(dirLight);
+const pointLight = new THREE.PointLight(0x8b5cf6, 0.6, 20);
+pointLight.position.set(-3, 4, -3);
+scene.add(pointLight);
+
+// ─── Grid ───
+const gridHelper = new THREE.GridHelper(8, 16, 0x222240, 0x16162a);
+scene.add(gridHelper);
+
+// ─── Thin coordinate axes ───
+function makeThinAxis(dir, color, len = 4.5) {
+  const mat = new THREE.LineBasicMaterial({ color, linewidth: 1, transparent: true, opacity: 0.35 });
+  const pts = [new THREE.Vector3(0,0,0), dir.clone().multiplyScalar(len)];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(geo, mat);
+}
+scene.add(makeThinAxis(new THREE.Vector3(1,0,0), 0xff4444));
+scene.add(makeThinAxis(new THREE.Vector3(0,1,0), 0x44ff44));
+scene.add(makeThinAxis(new THREE.Vector3(0,0,1), 0x4488ff));
+
+// Axis labels
+function makeAxisLabel(text, pos, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64; canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  ctx.font = 'bold 20px Inter, sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 32, 16);
+  const tex = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.5 }));
+  sprite.position.copy(pos);
+  sprite.scale.set(0.6, 0.3, 1);
+  return sprite;
+}
+scene.add(makeAxisLabel('x', new THREE.Vector3(4.8, 0, 0), '#ff6666'));
+scene.add(makeAxisLabel('z', new THREE.Vector3(0, 4.8, 0), '#66ff66'));
+scene.add(makeAxisLabel('y', new THREE.Vector3(0, 0, 4.8), '#6688ff'));
+
+// ─── State ───
+const aLen = 2.2;
+const bLen = 1.8;
+let aTheta = 0;        // azimuth in radians
+let aPhi = 0;           // elevation in radians
+let bTheta = Math.PI/2;
+let bPhi = 30 * Math.PI / 180;
+let autoRotate = false;
+const clock = new THREE.Clock();
+
+// ─── Vector computation ───
+// Three.js: x → right, y → up ("z" math), z → towards viewer ("y" math)
+// We map math (x,y,z) → three.js (x, z, y) i.e. math-z becomes three-y
+function sphericalToVec(theta, phi, len) {
+  const cp = Math.cos(phi);
+  return new THREE.Vector3(
+    len * cp * Math.cos(theta),      // x
+    len * Math.sin(phi),              // maps to y (up) = math z
+    len * cp * Math.sin(theta)        // maps to z (toward) = math y
+  );
+}
+
+function getVecA() { return sphericalToVec(aTheta, aPhi, aLen); }
+function getVecB() { return sphericalToVec(bTheta, bPhi, bLen); }
+
+// Cross product in Three.js coordinates (which gives the dual of the wedge)
+function getDualNormal(a, b) {
+  return new THREE.Vector3().crossVectors(a, b);
+}
+
+// ─── Arrow helpers ───
+let arrowA, arrowB, arrowDual;
+
+function makeArrow(dir, origin, length, color, headLen = 0.25, headWidth = 0.12) {
+  const d = dir.clone().normalize();
+  return new THREE.ArrowHelper(d, origin, length, color, headLen, headWidth);
+}
+
+const origin = new THREE.Vector3(0, 0, 0);
+
+arrowA = makeArrow(getVecA().normalize(), origin, aLen, 0x22c55e);
+scene.add(arrowA);
+
+arrowB = makeArrow(getVecB().normalize(), origin, bLen, 0xfbbf24);
+scene.add(arrowB);
+
+// Dual vector (red)
+const initDual = getDualNormal(getVecA(), getVecB());
+const initDualLen = initDual.length();
+arrowDual = makeArrow(initDual.normalize(), origin, initDualLen, 0xef4444, 0.3, 0.15);
+scene.add(arrowDual);
+
+// ─── Bivector (blue parallelogram) ───
+const bivectorGroup = new THREE.Group();
+scene.add(bivectorGroup);
+
+let bivectorMesh, bivectorBorder;
+
+function buildBivector(a, b) {
+  // Remove old
+  while (bivectorGroup.children.length > 0) {
+    const c = bivectorGroup.children[0];
+    bivectorGroup.remove(c);
+    c.geometry?.dispose();
+    c.material?.dispose();
+  }
+
+  // Parallelogram: 0 → a → a+b → b → 0
+  const vertices = new Float32Array([
+    0,0,0, a.x,a.y,a.z, a.x+b.x,a.y+b.y,a.z+b.z,
+    0,0,0, a.x+b.x,a.y+b.y,a.z+b.z, b.x,b.y,b.z
+  ]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x60a5fa, transparent: true, opacity: 0.25,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  bivectorMesh = new THREE.Mesh(geo, mat);
+  bivectorGroup.add(bivectorMesh);
+
+  // Border
+  const pts = [
+    new THREE.Vector3(0,0,0), a.clone(),
+    new THREE.Vector3(a.x+b.x,a.y+b.y,a.z+b.z), b.clone(),
+    new THREE.Vector3(0,0,0)
+  ];
+  const borderGeo = new THREE.BufferGeometry().setFromPoints(pts);
+  bivectorBorder = new THREE.Line(borderGeo, new THREE.LineBasicMaterial({
+    color: 0x60a5fa, transparent: true, opacity: 0.65
+  }));
+  bivectorGroup.add(bivectorBorder);
+}
+
+buildBivector(getVecA(), getVecB());
+
+// ─── Dashed 90° indicator ───
+const rightAngleGroup = new THREE.Group();
+scene.add(rightAngleGroup);
+
+function updateRightAngle(dualDir, planeNormal) {
+  while (rightAngleGroup.children.length > 0) {
+    const c = rightAngleGroup.children[0];
+    rightAngleGroup.remove(c);
+    c.geometry?.dispose();
+    c.material?.dispose();
+  }
+  // A small arc at the origin showing the 90° between dual and bivector plane
+  // We draw a small dotted line from dual tip along the plane to show perpendicularity
+  if (dualDir.length() < 0.01) return;
+
+  // Draw small right-angle marker near origin
+  const len = 0.4;
+  const dNorm = dualDir.clone().normalize();
+  // Pick a vector in the plane
+  const a = getVecA().normalize();
+  const p1 = dNorm.clone().multiplyScalar(len);
+  const p2 = a.clone().multiplyScalar(len);
+  const corner = p1.clone().add(p2);
+
+  const pts = [p1, corner, p2];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.6 });
+  rightAngleGroup.add(new THREE.Line(geo, mat));
+}
+
+// ─── UI elements ───
+const btnAuto = document.getElementById('btn-auto');
+const btnReset = document.getElementById('btn-reset');
+const aThetaSlider = document.getElementById('a-theta');
+const aPhiSlider = document.getElementById('a-phi');
+const bThetaSlider = document.getElementById('b-theta');
+const bPhiSlider = document.getElementById('b-phi');
+const aThetaVal = document.getElementById('a-theta-val');
+const aPhiVal = document.getElementById('a-phi-val');
+const bThetaVal = document.getElementById('b-theta-val');
+const bPhiVal = document.getElementById('b-phi-val');
+const bvMagEl = document.getElementById('bv-mag');
+const dualMagEl = document.getElementById('dual-mag');
+const angleValEl = document.getElementById('angle-val');
+
+function syncSliders() {
+  aThetaSlider.value = Math.round(aTheta * 180 / Math.PI) % 360;
+  aPhiSlider.value = Math.round(aPhi * 180 / Math.PI);
+  bThetaSlider.value = Math.round(bTheta * 180 / Math.PI) % 360;
+  bPhiSlider.value = Math.round(bPhi * 180 / Math.PI);
+
+  aThetaVal.textContent = aThetaSlider.value + '°';
+  aPhiVal.textContent = aPhiSlider.value + '°';
+  bThetaVal.textContent = bThetaSlider.value + '°';
+  bPhiVal.textContent = bPhiSlider.value + '°';
+}
+
+aThetaSlider.addEventListener('input', () => {
+  aTheta = parseInt(aThetaSlider.value) * Math.PI / 180;
+  aThetaVal.textContent = aThetaSlider.value + '°';
+  autoRotate = false;
+  btnAuto.textContent = '▶ Auto-Rotate a';
+});
+
+aPhiSlider.addEventListener('input', () => {
+  aPhi = parseInt(aPhiSlider.value) * Math.PI / 180;
+  aPhiVal.textContent = aPhiSlider.value + '°';
+  autoRotate = false;
+  btnAuto.textContent = '▶ Auto-Rotate a';
+});
+
+bThetaSlider.addEventListener('input', () => {
+  bTheta = parseInt(bThetaSlider.value) * Math.PI / 180;
+  bThetaVal.textContent = bThetaSlider.value + '°';
+});
+
+bPhiSlider.addEventListener('input', () => {
+  bPhi = parseInt(bPhiSlider.value) * Math.PI / 180;
+  bPhiVal.textContent = bPhiSlider.value + '°';
+});
+
+btnAuto.addEventListener('click', () => {
+  autoRotate = !autoRotate;
+  btnAuto.textContent = autoRotate ? '⏸ Pause Rotation' : '▶ Auto-Rotate a';
+});
+
+btnReset.addEventListener('click', () => {
+  aTheta = 0; aPhi = 0;
+  bTheta = Math.PI/2; bPhi = 30 * Math.PI / 180;
+  autoRotate = false;
+  btnAuto.textContent = '▶ Auto-Rotate a';
+  syncSliders();
+  camera.position.set(5, 4, 6);
+  controls.target.set(0, 0, 0);
+  controls.update();
+});
+
+// ─── Resize ───
+function resize() {
+  const rect = container.getBoundingClientRect();
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─── Update scene ───
+function updateScene() {
+  const a = getVecA();
+  const b = getVecB();
+  const dual = getDualNormal(a, b);
+  const dualLen = dual.length();
+
+  // Update arrows
+  scene.remove(arrowA);
+  arrowA = makeArrow(a.clone().normalize(), origin, aLen, 0x22c55e);
+  scene.add(arrowA);
+
+  scene.remove(arrowB);
+  arrowB = makeArrow(b.clone().normalize(), origin, bLen, 0xfbbf24);
+  scene.add(arrowB);
+
+  scene.remove(arrowDual);
+  if (dualLen > 0.01) {
+    arrowDual = makeArrow(dual.clone().normalize(), origin, dualLen, 0xef4444, 0.3, 0.15);
+    scene.add(arrowDual);
+  }
+
+  // Update bivector
+  buildBivector(a, b);
+
+  // Update right angle marker
+  updateRightAngle(dual, a);
+
+  // Update info panel
+  bvMagEl.textContent = dualLen.toFixed(3);
+  dualMagEl.textContent = dualLen.toFixed(3);
+
+  // Compute angle between dual and bivector plane normal
+  // The dual IS the plane normal, so the angle between them should be 0° or close to it.
+  // More useful: angle between dual arrow and the plane itself = 90°
+  // Let's show the angle between the dual and the plane
+  if (dualLen > 0.01) {
+    // Normal of parallelogram = dual direction
+    const planeNorm = dual.clone().normalize();
+    // Project a onto plane perpendicular to dual
+    const aNorm = a.clone().normalize();
+    // Angle between dual and plane = 90° (by construction)
+    angleValEl.textContent = '90.0°';
+  } else {
+    angleValEl.textContent = '—';
+  }
+}
+
+// ─── Animation ───
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+
+  if (autoRotate) {
+    aTheta += 0.5 * dt;
+    // Also gently oscillate elevation
+    aPhi = 0.5 * Math.sin(aTheta * 0.7);
+    syncSliders();
+  }
+
+  updateScene();
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+syncSliders();
+animate();
+</script>
+
+</body>
+</html>

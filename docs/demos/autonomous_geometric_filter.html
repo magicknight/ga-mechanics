@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous Geometric Filter</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #111; color: white; font-family: sans-serif; }
+        #canvas-container { width: 100vw; height: 100vh; }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            max-width: 400px;
+        }
+        .instruction { font-size: 14px; margin-bottom: 10px; color: #aaa; }
+        .legend { margin-top: 10px; font-size: 13px; }
+        .legend-item { display: flex; align-items: center; margin-bottom: 5px; }
+        .color-box { width: 12px; height: 12px; margin-right: 8px; border-radius: 2px; }
+        input[type=checkbox] { cursor: pointer; }
+    </style>
+    <!-- Use ganja.js for Geometric Algebra (G3) -->
+    <script src="https://unpkg.com/ganja.js"></script>
+</head>
+<body>
+
+<div id="controls">
+    <h3>The Autonomous Geometric Filter</h3>
+    <div class="instruction">
+        Drag the white Force arrow ($\mathbf{F}$) to see how the geometric interactions autonomously dissect it into tangential ($\mathbf{F}_\parallel$) and normal ($\mathbf{F}_\perp$) components purely via vector division (no coordinates or cross products used).
+    </div>
+    <div>
+        <label><input type="checkbox" id="recombine-toggle"> Slide arrows head-to-tail (Reconstruction)</label>
+    </div>
+    <div class="legend">
+        <div class="legend-item"><div class="color-box" style="background:#0f0;"></div> Velocity ($\mathbf{v}$)</div>
+        <div class="legend-item"><div class="color-box" style="background:#fff;"></div> Force ($\mathbf{F}$)</div>
+        <div class="legend-item"><div class="color-box" style="background:rgba(0,150,255,0.5);"></div> Interaction Plane ($\mathbf{F} \wedge \mathbf{v}$)</div>
+        <div class="legend-item"><div class="color-box" style="background:#ff0;"></div> Tangential Projection $\mathbf{F}_\parallel = (\mathbf{F} \cdot \mathbf{v})\mathbf{v}^{-1}$</div>
+        <div class="legend-item"><div class="color-box" style="background:#f00;"></div> Normal Rejection $\mathbf{F}_\perp = (\mathbf{F} \wedge \mathbf{v})\mathbf{v}^{-1}$</div>
+    </div>
+</div>
+
+<script>
+    // Create a 3D Geometric Algebra algebra: G(3,0,0) (standard Euclidean 3D space)
+    document.addEventListener("DOMContentLoaded", () => {
+        Algebra(3,0,0, () => {
+            
+            // Define points/vectors algebraically
+            var v = 1e1 + 0.5e2 - 0.2e3; // Initial velocity vector (green)
+            var F = 0.5e1 + 1.2e2 + 0.8e3; // Applied force vector (white), draggable
+
+            var origin = 0e1; // Particle position
+            
+            // Recombination toggle
+            let recombine = false;
+            document.getElementById('recombine-toggle').addEventListener('change', (e) => {
+                recombine = e.target.checked;
+            });
+
+            // Geometry generation function
+            var render = () => {
+                // To allow dragging, F is modified interactively by ganja's graph based on returned arrays
+                // Geometric computations:
+                
+                // v_inv = v / v^2
+                var v_sq = v.Dot(v);
+                var v_inv = v.Mul(1/v_sq);
+
+                // Wedge product (Bivector plane)
+                var B = F.Wedge(v);
+
+                // Tangential projection (Yellow)
+                var F_par = (F.Dot(v)).Mul(v_inv);
+                
+                // Normal rejection (Red)
+                var F_perp = B.Mul(v_inv);
+
+                // Visualization elements
+                let visual_elements = [
+                    "Geometric Force Decomposition",
+                    
+                    // Velocity vector (Green)
+                    0x00ff00, [origin, v], "v",
+                    
+                    // Applied Force vector (White), make it draggable by passing it as just variable
+                    0xffffff, [origin, F], "F",
+
+                    // Bivector Interaction plane (Translucent Blueish)
+                    // Rendered as a parallelogram formed by v and F
+                    0x200096ff, [origin, v, v + F, F], "F ∧ v",
+                    
+                    // Tangential force (Yellow)
+                    0xffff00, [origin, F_par], "F_∥"
+                ];
+
+                if (recombine) {
+                    // Slide red arrow to the tip of yellow arrow
+                    visual_elements.push(0xff0000, [F_par, F_par + F_perp], "F_⊥");
+                } else {
+                    // Red arrow at origin
+                    visual_elements.push(0xff0000, [origin, F_perp], "F_⊥");
+                }
+
+                return visual_elements;
+            }
+
+            // Create canvas and attach to body
+            var canvas = this.graph(render, {
+                gl: true,           // Use WebGL
+                animate: true,      // Allow dragging and updates
+                camera: 1 + 2e13,   // Initial camera
+                grid: false,        // Hide grid as requested!
+                labels: true        // Show labels
+            });
+
+            canvas.style.width = '100vw';
+            canvas.style.height = '100vh';
+            document.body.appendChild(canvas);
+        });
+    });
+</script>
+</body>
+</html>

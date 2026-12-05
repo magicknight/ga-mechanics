@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  python-labs:
+    name: Run 8 Pure-NumPy Labs & Asset Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "labs/requirements.txt"
+
+      - name: Install NumPy
+        run: pip install -r labs/requirements.txt
+
+      - name: Run all 8 textbook NumPy labs
+        run: python labs/run_all_labs.py
+
+      - name: Validate Jupyter notebooks and 14 GitHub Pages demos
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          nbs = sorted(Path("labs/notebooks").glob("*.ipynb"))
+          assert len(nbs) == 8, f"Expected 8 notebooks, found {len(nbs)}"
+          for nb in nbs:
+              data = json.loads(nb.read_text(encoding="utf-8"))
+              assert data.get("nbformat") == 4 and len(data.get("cells", [])) >= 2, nb.name
+          demos = sorted(Path("docs/demos").glob("*.html"))
+          assert len(demos) == 14, f"Expected 14 HTML demos, found {len(demos)}"
+          assert Path("docs/sample/GA_Mechanics_Sample_Color_7x10.pdf").is_file()
+          print(f"Verified {len(nbs)} notebooks, {len(demos)} HTML demos, and sample PDF.")
+          PY
+
+  lean4-certs:
+    name: Build Lean 4 Proof Certificates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build GeometricRotorNorm with Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: verification/lean4
+          mathlib-cache: true
+          test: false

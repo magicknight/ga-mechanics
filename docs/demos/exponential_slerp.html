@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§3.3 The Continuous Rotor (SLERP)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #7ec8e3, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 370px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 12px;
+  }
+
+  /* Controls */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(59,130,246,0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 20px rgba(59,130,246,0.5);
+    transform: translateY(-1px);
+  }
+  
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(239,68,68,0.3);
+  }
+  .btn-danger:hover {
+    box-shadow: 0 4px 20px rgba(239,68,68,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  /* Checkbox */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #e0e0e8;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Status messages */
+  .status-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+  }
+  .status-info {
+    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(96,165,250,0.2);
+    color: #93c5fd;
+  }
+  .status-warning {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+  }
+
+  /* ── 3D Canvas ── */
+  #three-canvas {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  /* ── Math overlay ── */
+  .math-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,10,18,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-size: 14px;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+    text-align: center;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .math-overlay.visible {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§3.3 The Continuous Rotor (SLERP)</h1>
+  <p>Exponential interpolation vs Euler Angle decomposition</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Animation</h3>
+      <button class="btn btn-danger" id="btn-euler">Animate via Euler Angles</button>
+      <button class="btn btn-primary" id="btn-rotor">Animate via Rotor Exponent</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset Position</button>
+      <label class="checkbox-row" style="margin-top: 12px;">
+        <input type="checkbox" id="show-plane" checked> Show Rotor Bivector Plane
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#e0e0e8"></span>
+        <span><b>Solid Spacecraft</b> — Current State</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:rgba(255,255,255,0.1); border: 1px dashed rgba(255,255,255,0.4)"></span>
+        <span><b>Ghost Spacecraft</b> — Target State</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:rgba(167, 139, 250, 0.2); border: 1px solid #a78bfa"></span>
+        <span><b>Bivector Plane (B)</b> — Exponent Plane</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Observation</h3>
+      <div class="status-box status-warning" id="obs-euler" style="display: none;">
+        <b>Euler Angles:</b> Notice the jerky decomposition. The craft strictly yaws, then strictly pitches, then strictly rolls. It traces an unoptimized path through the void.
+      </div>
+      <div class="status-box status-info" id="obs-rotor" style="display: none;">
+        <b>Rotor Exponent:</b> The craft glides perfectly along a single, smooth rotational arc native to the singular bivector plane <b>B</b> connecting the states. Zero matrices. Zero lock.
+      </div>
+      <div class="status-box status-info" id="obs-idle">
+        Click an animation button above to compare the two mathematical approaches.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D viewport -->
+  <div id="three-canvas">
+    <div class="math-overlay" id="math-overlay">
+      <!-- math injected via JS -->
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ─── Scene setup ───
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0a12, 1);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(5, 5, 8);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 0, 0);
+
+// ─── Lighting ───
+scene.add(new THREE.AmbientLight(0x404050, 2.0));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+dirLight.position.set(5, 8, 5);
+scene.add(dirLight);
+
+// ─── Grid ───
+const gridHelper = new THREE.GridHelper(10, 20, 0x222240, 0x16162a);
+scene.add(gridHelper);
+
+// ─── Make Spacecraft Object ───
+function createSpacecraft(isGhost) {
+    const group = new THREE.Group();
+    
+    // Fuselage
+    const fuseGeo = new THREE.CylinderGeometry(0.2, 0.4, 3, 8);
+    fuseGeo.rotateX(Math.PI / 2); // point along +Z
+    const fuseMat = new THREE.MeshPhongMaterial({ 
+        color: isGhost ? 0x666666 : 0xe0e0e8,
+        transparent: isGhost,
+        opacity: isGhost ? 0.3 : 1.0,
+        wireframe: isGhost
+    });
+    const fuselage = new THREE.Mesh(fuseGeo, fuseMat);
+    group.add(fuselage);
+
+    // Wings
+    const wingGeo = new THREE.BoxGeometry(3, 0.1, 1);
+    wingGeo.translate(0, 0, 0.5);
+    const wingMat = new THREE.MeshPhongMaterial({ 
+        color: isGhost ? 0x444466 : 0x3b82f6,
+        transparent: isGhost,
+        opacity: isGhost ? 0.3 : 1.0,
+        wireframe: isGhost
+    });
+    const wings = new THREE.Mesh(wingGeo, wingMat);
+    group.add(wings);
+
+    // Tail
+    const tailGeo = new THREE.BoxGeometry(0.1, 1, 0.5);
+    tailGeo.translate(0, 0.5, -1.2);
+    const tailMat = new THREE.MeshPhongMaterial({ 
+        color: isGhost ? 0xcc4444 : 0xef4444,
+        transparent: isGhost,
+        opacity: isGhost ? 0.3 : 1.0,
+        wireframe: isGhost
+    });
+    const tail = new THREE.Mesh(tailGeo, tailMat);
+    group.add(tail);
+
+    // Local Axes Helper
+    if (!isGhost) {
+        const axesHelper = new THREE.AxesHelper( 2 );
+        group.add( axesHelper );
+    }
+
+    return group;
+}
+
+const craft = createSpacecraft(false);
+scene.add(craft);
+
+const ghost = createSpacecraft(true);
+scene.add(ghost);
+
+// Define Initial and Target Orientations
+const eulerInit = new THREE.Euler(0, 0, 0, 'YXZ');
+const eulerTarget = new THREE.Euler(Math.PI/3, Math.PI/4, Math.PI/2, 'YXZ');
+
+const quatInit = new THREE.Quaternion().setFromEuler(eulerInit);
+const quatTarget = new THREE.Quaternion().setFromEuler(eulerTarget);
+
+craft.setRotationFromQuaternion(quatInit);
+ghost.setRotationFromQuaternion(quatTarget);
+
+// ─── Bivector Plane Visualization ───
+// The bivector plane connects the two orientations.
+// We can find the rotation axis (normal to the bivector plane) to draw the plane.
+const diffQuat = quatTarget.clone().multiply(quatInit.clone().invert());
+const axis = new THREE.Vector3(diffQuat.x, diffQuat.y, diffQuat.z).normalize();
+const angle = 2 * Math.acos(diffQuat.w);
+
+// Create a plane geometry strictly perpendicular to the axis of rotation
+const planeGeo = new THREE.PlaneGeometry(6, 6);
+const planeMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.15, side: THREE.DoubleSide });
+const bivectorPlane = new THREE.Mesh(planeGeo, planeMat);
+bivectorPlane.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), axis);
+scene.add(bivectorPlane);
+
+const edgesGeo = new THREE.EdgesGeometry(planeGeo);
+const planeLines = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.5 }));
+bivectorPlane.add(planeLines);
+
+// ─── Animation State ───
+let isAnimating = false;
+let animType = null;
+let animProgress = 0; // 0 to 1
+const animDuration = 2.5; // seconds
+let lastTime = 0;
+
+const btnEuler = document.getElementById('btn-euler');
+const btnRotor = document.getElementById('btn-rotor');
+const btnReset = document.getElementById('btn-reset');
+const cbShowPlane = document.getElementById('show-plane');
+const mathOverlay = document.getElementById('math-overlay');
+
+const obsEuler = document.getElementById('obs-euler');
+const obsRotor = document.getElementById('obs-rotor');
+const obsIdle = document.getElementById('obs-idle');
+
+function hideAllObs() {
+    obsEuler.style.display = 'none';
+    obsRotor.style.display = 'none';
+    obsIdle.style.display = 'none';
+}
+
+btnEuler.addEventListener('click', () => {
+    craft.setRotationFromQuaternion(quatInit);
+    animType = 'euler';
+    animProgress = 0;
+    isAnimating = true;
+    lastTime = clock.getElapsedTime();
+    
+    hideAllObs();
+    obsEuler.style.display = 'block';
+    
+    btnEuler.disabled = true;
+    btnRotor.disabled = true;
+    
+    mathOverlay.innerHTML = `<span style="color:#ef4444">Yaw &rarr; Pitch &rarr; Roll</span>`;
+    mathOverlay.classList.add('visible');
+});
+
+btnRotor.addEventListener('click', () => {
+    craft.setRotationFromQuaternion(quatInit);
+    animType = 'rotor';
+    animProgress = 0;
+    isAnimating = true;
+    lastTime = clock.getElapsedTime();
+    
+    hideAllObs();
+    obsRotor.style.display = 'block';
+    
+    btnEuler.disabled = true;
+    btnRotor.disabled = true;
+    
+    mathOverlay.innerHTML = `<span style="color:#3b82f6">R(t) = exp(-<b>B</b> &theta;t/2)</span>`;
+    mathOverlay.classList.add('visible');
+});
+
+btnReset.addEventListener('click', () => {
+    isAnimating = false;
+    craft.setRotationFromQuaternion(quatInit);
+    
+    btnEuler.disabled = false;
+    btnRotor.disabled = false;
+    
+    hideAllObs();
+    obsIdle.style.display = 'block';
+    mathOverlay.classList.remove('visible');
+});
+
+cbShowPlane.addEventListener('change', (e) => {
+    bivectorPlane.visible = e.target.checked;
+});
+
+// Resize
+function resize() {
+  const rect = container.getBoundingClientRect();
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Animation Loop
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  
+  if (isAnimating) {
+      const now = clock.getElapsedTime();
+      const dt = now - lastTime;
+      lastTime = now;
+      
+      animProgress += dt / animDuration;
+      if (animProgress >= 1) {
+          animProgress = 1;
+          isAnimating = false;
+          btnEuler.disabled = false;
+          btnRotor.disabled = false;
+      }
+      
+      // Smooth step
+      const t = animProgress < 0.5 ? 2 * animProgress * animProgress : 1 - Math.pow(-2 * animProgress + 2, 2) / 2;
+      
+      if (animType === 'euler') {
+          // Break into 3 discrete phases: Yaw (Y), Pitch (X), Roll (Z)
+          let eCur = new THREE.Euler(eulerInit.x, eulerInit.y, eulerInit.z, 'YXZ');
+          if (animProgress < 0.33) {
+              const pt = animProgress / 0.33;
+              const subT = pt < 0.5 ? 2 * pt * pt : 1 - Math.pow(-2 * pt + 2, 2) / 2;
+              eCur.y = THREE.MathUtils.lerp(eulerInit.y, eulerTarget.y, subT);
+              mathOverlay.innerHTML = `Step 1/3: <span style="color:#ef4444">Strict Yaw</span>`;
+          } else if (animProgress < 0.66) {
+              eCur.y = eulerTarget.y;
+              const pt = (animProgress - 0.33) / 0.33;
+              const subT = pt < 0.5 ? 2 * pt * pt : 1 - Math.pow(-2 * pt + 2, 2) / 2;
+              eCur.x = THREE.MathUtils.lerp(eulerInit.x, eulerTarget.x, subT);
+              mathOverlay.innerHTML = `Step 2/3: <span style="color:#ef4444">Strict Pitch</span>`;
+          } else {
+              eCur.y = eulerTarget.y;
+              eCur.x = eulerTarget.x;
+              const pt = (animProgress - 0.66) / 0.34;
+              const subT = pt < 0.5 ? 2 * pt * pt : 1 - Math.pow(-2 * pt + 2, 2) / 2;
+              eCur.z = THREE.MathUtils.lerp(eulerInit.z, eulerTarget.z, subT);
+              mathOverlay.innerHTML = `Step 3/3: <span style="color:#ef4444">Strict Roll</span>`;
+          }
+          if (animProgress === 1) mathOverlay.innerHTML = `Arrived.`;
+          craft.setRotationFromEuler(eCur);
+      } else if (animType === 'rotor') {
+          // SLERP structurally equates to purely exponentiating the connecting bivector
+          const qCur = quatInit.clone().slerp(quatTarget, t);
+          craft.setRotationFromQuaternion(qCur);
+          
+          if (animProgress === 1) mathOverlay.innerHTML = `Arrived.`;
+      }
+  }
+  
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

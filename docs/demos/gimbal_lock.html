@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gimbal Lock Singularity</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #050505;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #e2e8f0;
+    }
+    #canvas-container {
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+    #ui {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px 32px;
+      width: 400px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    h2 {
+      margin: 0 0 20px 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #f8fafc, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .control-group {
+      margin-bottom: 16px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      transition: transform 0.1s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    /* Specific colors for tracks if possible, else standard */
+    #yaw-slider::-webkit-slider-thumb { background: #60a5fa; box-shadow: 0 0 10px #60a5fa; }
+    #pitch-slider::-webkit-slider-thumb { background: #34d399; box-shadow: 0 0 10px #34d399; }
+    #roll-slider::-webkit-slider-thumb { background: #f87171; box-shadow: 0 0 10px #f87171; }
+    
+    #reset-btn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    #reset-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .status-panel {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(12px);
+      padding: 16px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      max-width: 300px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .status-title {
+      font-weight: bold;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    #alert-msg {
+      color: #fbbf24;
+      font-weight: 600;
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255,255,255,0.2);
+    }
+  </style>
+
+  <!-- Using Import Maps for Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  
+  <div class="status-panel">
+    <div class="status-title">Orientation State</div>
+    <div>Observe the alignment of the rings. The mathematical tragedy of Euler angles occurs when lines collapse.</div>
+    <div id="alert-msg">⚠ GIMBAL LOCK DETECTED<br>Red and Blue rings are coplanar. Roll and Yaw now perform the exact same spatial motion. A spatial dimension is lost.</div>
+  </div>
+
+  <div id="ui">
+    <h2>Gimbal Lock Singularity</h2>
+    <div class="control-group">
+      <label>Yaw (<span style="color:#60a5fa; font-weight:700">Blue</span>, Z-axis): <span id="yaw-val">0</span>°</label>
+      <input type="range" id="yaw-slider" min="-180" max="180" value="0">
+    </div>
+    <div class="control-group">
+      <label>Pitch (<span style="color:#34d399; font-weight:700">Green</span>, Y-axis): <span id="pitch-val">0</span>°</label>
+      <input type="range" id="pitch-slider" min="-180" max="180" value="0">
+    </div>
+    <div class="control-group">
+      <label>Roll (<span style="color:#f87171; font-weight:700">Red</span>, X-axis): <span id="roll-val">0</span>°</label>
+      <input type="range" id="roll-slider" min="-180" max="180" value="0">
+    </div>
+    <button id="reset-btn">Reset to Zero</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. Scene Setup
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050505, 0.02);
+
+    // 2. Camera Setup
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(-8, -8, 8); // Isometric view
+    camera.up.set(0, 0, 1); // Z is UP
+    camera.lookAt(0, 0, 0);
+
+    // 3. Renderer Setup
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    container.appendChild(renderer.domElement);
+
+    // 4. Controls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // 5. Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+    scene.add(ambientLight);
+    
+    const dirLight1 = new THREE.DirectionalLight(0xffeedd, 2);
+    dirLight1.position.set(10, 10, 10);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xcceeff, 1.5);
+    dirLight2.position.set(-10, -10, -10);
+    scene.add(dirLight2);
+
+    // 6. Geometry & Hierarchy
+    // Master group for full assembly
+    const assembly = new THREE.Group();
+    scene.add(assembly);
+
+    // Common materials
+    const blueMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3b82f6, metalness: 0.5, roughness: 0.2, clearcoat: 1.0
+    });
+    const greenMat = new THREE.MeshPhysicalMaterial({
+      color: 0x10b981, metalness: 0.5, roughness: 0.2, clearcoat: 1.0
+    });
+    const redMat = new THREE.MeshPhysicalMaterial({
+      color: 0xef4444, metalness: 0.5, roughness: 0.2, clearcoat: 1.0
+    });
+    const shuttleMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc, metalness: 0.2, roughness: 0.4
+    });
+    const detailMat = new THREE.MeshStandardMaterial({
+      color: 0x475569, metalness: 0.6, roughness: 0.4
+    });
+
+    const tubeRadius = 0.08;
+    const radialSegments = 16;
+    const tubularSegments = 100;
+
+    // OUTER GIMBAL (Yaw, around Z, Blue)
+    const outerRadius = 3.6;
+    const outerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(outerRadius, tubeRadius, radialSegments, tubularSegments), blueMat);
+    // Naturally in XY plane, axis is Z.
+    
+    const outerGimbal = new THREE.Group();
+    outerGimbal.add(outerRingMesh);
+    assembly.add(outerGimbal);
+
+    // MIDDLE GIMBAL (Pitch, around Y, Green)
+    const middleRadius = 2.9;
+    const middleRingMesh = new THREE.Mesh(new THREE.TorusGeometry(middleRadius, tubeRadius, radialSegments, tubularSegments), greenMat);
+    middleRingMesh.rotation.x = Math.PI / 2; // Lie in XZ plane, axis is Y.
+    
+    const middleGimbal = new THREE.Group();
+    middleGimbal.add(middleRingMesh);
+    outerGimbal.add(middleGimbal);
+
+    // INNER GIMBAL (Roll, around X, Red)
+    const innerRadius = 2.2;
+    const innerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(innerRadius, tubeRadius, radialSegments, tubularSegments), redMat);
+    innerRingMesh.rotation.y = Math.PI / 2; // Lie in YZ plane, axis is X.
+
+    const innerGimbal = new THREE.Group();
+    innerGimbal.add(innerRingMesh);
+    middleGimbal.add(innerGimbal);
+
+    // SHUTTLE (Fixed inside Inner Gimbal)
+    const shuttle = new THREE.Group();
+    
+    // Fuselage (along X)
+    const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2.4, 32), shuttleMat);
+    fuselage.rotation.z = -Math.PI / 2;
+    shuttle.add(fuselage);
+
+    // Nose
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.8, 32), shuttleMat);
+    nose.position.x = 1.6;
+    nose.rotation.z = -Math.PI / 2;
+    shuttle.add(nose);
+
+    // Engine
+    const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.4, 32), detailMat);
+    engine.position.x = -1.4;
+    engine.rotation.z = -Math.PI / 2;
+    shuttle.add(engine);
+
+    // Wings (Span along Y) - Box(sizeX, sizeY, sizeZ) -> sizeX=chord, sizeY=span, sizeZ=thickness
+    const wings = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.0, 0.05), shuttleMat);
+    wings.position.x = -0.2;
+    shuttle.add(wings);
+
+    // Tail (Up along Z)
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 1.0), shuttleMat);
+    tail.position.x = -0.6;
+    tail.position.z = 0.5; // Up relative to fuselage center
+    shuttle.add(tail);
+
+    innerGimbal.add(shuttle);
+
+    // Axles / Hinges for visual clarity
+    const hingeGeo = new THREE.SphereGeometry(0.15, 16, 16);
+    const hingeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 });
+    
+    // Outer to Middle hinges (along Y axis)
+    const h1 = new THREE.Mesh(hingeGeo, hingeMat); h1.position.set(0, outerRadius, 0); const h2 = h1.clone(); h2.position.set(0, -outerRadius, 0);
+    outerGimbal.add(h1); outerGimbal.add(h2);
+
+    // Middle to Inner hinges (along X axis)
+    const h3 = new THREE.Mesh(hingeGeo, hingeMat); h3.position.set(middleRadius, 0, 0); const h4 = h3.clone(); h4.position.set(-middleRadius, 0, 0);
+    middleGimbal.add(h3); middleGimbal.add(h4);
+
+    // Add Grid & Axes
+    const gridHelper = new THREE.GridHelper(10, 10, 0x334155, 0x1e293b);
+    gridHelper.rotation.x = Math.PI / 2; // Make background grid on XY plane (because Z is up)
+    scene.add(gridHelper);
+
+    // 7. UI Interaction
+    const yawSlider = document.getElementById('yaw-slider');
+    const pitchSlider = document.getElementById('pitch-slider');
+    const rollSlider = document.getElementById('roll-slider');
+    
+    const yawVal = document.getElementById('yaw-val');
+    const pitchVal = document.getElementById('pitch-val');
+    const rollVal = document.getElementById('roll-val');
+
+    const resetBtn = document.getElementById('reset-btn');
+    const alertMsg = document.getElementById('alert-msg');
+
+    function updateTransform() {
+      const y = parseFloat(yawSlider.value);
+      const p = parseFloat(pitchSlider.value);
+      const r = parseFloat(rollSlider.value);
+
+      yawVal.textContent = y;
+      pitchVal.textContent = p;
+      rollVal.textContent = r;
+
+      // Apply rotations
+      outerGimbal.rotation.z = THREE.MathUtils.degToRad(y);
+      middleGimbal.rotation.y = THREE.MathUtils.degToRad(p);
+      innerGimbal.rotation.x = THREE.MathUtils.degToRad(r);
+
+      // Check Gimbal Lock
+      if (Math.abs(p) === 90) {
+        alertMsg.style.display = 'block';
+        redMat.emissive.setHex(0x550000); // Glow
+        blueMat.emissive.setHex(0x000055);
+      } else {
+        alertMsg.style.display = 'none';
+        redMat.emissive.setHex(0x000000);
+        blueMat.emissive.setHex(0x000000);
+      }
+    }
+
+    yawSlider.addEventListener('input', updateTransform);
+    pitchSlider.addEventListener('input', updateTransform);
+    rollSlider.addEventListener('input', updateTransform);
+
+    resetBtn.addEventListener('click', () => {
+      yawSlider.value = 0;
+      pitchSlider.value = 0;
+      rollSlider.value = 0;
+      updateTransform();
+    });
+
+    updateTransform();
+
+    // 8. Animation Loop
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>

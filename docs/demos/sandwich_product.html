@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§3.4 The Bivector Sandwich & Grade Explosion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #0a0a12; color: #e0e0e8; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 16px 24px; background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%); border-bottom: 1px solid rgba(255,255,255,0.06); z-index: 10; flex-shrink: 0; }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; background: linear-gradient(90deg, #7ec8e3, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  header p { font-size: 12px; color: #888; margin-top: 2px; }
+  .main { flex: 1; display: flex; min-height: 0; }
+  .panel { width: 340px; flex-shrink: 0; padding: 20px; background: #10101c; border-right: 1px solid rgba(255,255,255,0.06); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 14px; }
+  .card h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: #8b8ba0; margin-bottom: 10px; }
+  .btn { display: block; width: 100%; padding: 10px 0; border: none; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; margin-bottom: 8px; }
+  .btn:last-child { margin-bottom: 0; }
+  .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; box-shadow: 0 2px 12px rgba(99,102,241,0.3); }
+  .btn-primary:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.5); transform: translateY(-1px); }
+  .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; box-shadow: 0 2px 12px rgba(220,38,38,0.3); }
+  .btn-danger:hover { box-shadow: 0 4px 20px rgba(220,38,38,0.5); transform: translateY(-1px); }
+  .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; box-shadow: 0 2px 12px rgba(34,197,94,0.3); }
+  .btn-success:hover { box-shadow: 0 4px 20px rgba(34,197,94,0.5); transform: translateY(-1px); }
+  .btn-secondary { background: rgba(255,255,255,0.06); color: #c0c0d0; border: 1px solid rgba(255,255,255,0.08); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #e0e0e8; margin-bottom: 8px; cursor: pointer; }
+  .slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .slider-row label { font-size: 12px; color: #999; width: 60px; flex-shrink: 0; }
+  .slider-row input[type="range"] { flex: 1; accent-color: #8b5cf6; height: 4px; }
+  .slider-row .val { font-size: 12px; color: #8b5cf6; width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; line-height: 1.5; }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .status-box { padding: 12px; border-radius: 8px; font-size: 12px; line-height: 1.6; transition: all 0.4s ease; }
+  .status-info { background: rgba(96,165,250,0.08); border: 1px solid rgba(96,165,250,0.2); color: #93c5fd; }
+  
+  #three-canvas { flex: 1; min-width: 0; position: relative; }
+  .math-overlay { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(10,10,18,0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 24px; font-size: 14px; z-index: 5; backdrop-filter: blur(8px); text-align: center; transition: all 0.4s ease; white-space: nowrap; opacity: 0; }
+  .math-overlay.visible { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§3.4 The Bivector Sandwich & Grade Explosion</h1>
+  <p>The geometric breakdown of one-sided vs. two-sided rotation multiplication</p>
+</header>
+
+<div class="main">
+  <div class="panel">
+    <div class="card">
+      <h3>Controls</h3>
+      <label class="checkbox-row">
+        <input type="checkbox" id="check-proj"> Show Projections (v_parallel & v_perp)
+      </label>
+      <button class="btn btn-danger" id="btn-onesided">One-Sided (Rv)</button>
+      <button class="btn btn-success" id="btn-twosided">Two-Sided (RvR̃)</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset</button>
+    </div>
+
+    <div class="card">
+      <h3>Rotor Angle</h3>
+      <div class="slider-row">
+        <label>θ</label>
+        <input type="range" id="angle-theta" min="0" max="360" step="1" value="0">
+        <span class="val" id="angle-theta-val">0°</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:rgba(96,165,250,0.3); border:1px solid #60a5fa"></span>
+        <span><b>Bivector B</b> — XZ Plane</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#fbbf24"></span>
+        <span><b>v</b> — Diagonal Vector</span>
+      </div>
+      <div class="legend-item" id="leg-parallel" style="display:none;">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>v_parallel</b> — In-Plane</span>
+      </div>
+      <div class="legend-item" id="leg-perp" style="display:none;">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span><b>v_perp</b> — Orthogonal</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Analysis</h3>
+      <div class="status-box status-info" id="status-panel">
+        Click a multiplication method above to analyze its geometric output.
+      </div>
+    </div>
+  </div>
+
+  <div id="three-canvas">
+    <div class="math-overlay" id="math-overlay"></div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0a12, 1);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(6, 4, 8);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 1, 0);
+
+scene.add(new THREE.AmbientLight(0x404050, 2.0));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+dirLight.position.set(5, 8, 5);
+scene.add(dirLight);
+
+const gridHelper = new THREE.GridHelper(10, 20, 0x222240, 0x16162a);
+scene.add(gridHelper);
+
+// Bivector plane B (XZ plane)
+const planeGeo = new THREE.CylinderGeometry(4, 4, 0.05, 32);
+const planeMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.15 });
+const planeMesh = new THREE.Mesh(planeGeo, planeMat);
+scene.add(planeMesh);
+const planeEdges = new THREE.LineSegments(new THREE.EdgesGeometry(planeGeo), new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.4 }));
+scene.add(planeEdges);
+
+// Arrow helper
+function makeArrow(dir, color, length, width = 0.1) {
+  return new THREE.ArrowHelper(dir.clone().normalize(), new THREE.Vector3(0,0,0), length, color, 0.3, width);
+}
+
+const vInit = new THREE.Vector3(2, 2, 0);
+const vParallelInit = new THREE.Vector3(2, 0, 0);
+const vPerpInit = new THREE.Vector3(0, 2, 0);
+
+const groupV = new THREE.Group();
+const groupAnim = new THREE.Group();
+scene.add(groupV);
+scene.add(groupAnim);
+
+const arrowV = makeArrow(vInit, 0xfbbf24, vInit.length());
+const arrowPll = makeArrow(vParallelInit, 0xef4444, vParallelInit.length());
+const arrowPerp = makeArrow(vPerpInit, 0x22c55e, vPerpInit.length());
+arrowPll.visible = false;
+arrowPerp.visible = false;
+groupV.add(arrowV);
+groupV.add(arrowPll);
+groupV.add(arrowPerp);
+
+// Trivector Volume (Cube representation)
+const boxGeo = new THREE.BoxGeometry(3, 3, 3);
+const boxMat = new THREE.MeshPhongMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.3, emissive: 0x884400, wireframe: true });
+const trivectorVolume = new THREE.Mesh(boxGeo, boxMat);
+trivectorVolume.visible = false;
+groupAnim.add(trivectorVolume);
+
+// State
+let mode = 'init'; // 'init', 'onesided', 'twosided'
+let theta = 0; // degrees
+const chkProj = document.getElementById('check-proj');
+
+function updateVisuals() {
+    const rad = THREE.MathUtils.degToRad(theta);
+    
+    // Rotation applies around Y axis (normal to XZ bivector plane)
+    const rotM = new THREE.Matrix4().makeRotationY(-rad); // negative because standard math is ccw, screen is subjective
+    
+    // The parallel component rotates 
+    const curPll = vParallelInit.clone().applyMatrix4(rotM);
+    // The orthogonal component stays fixed
+    const curPerp = vPerpInit.clone();
+    
+    // The full rotated vector is the sum
+    const curV = curPll.clone().add(curPerp);
+
+    if (mode === 'init' || mode === 'twosided') {
+        trivectorVolume.visible = false;
+        arrowV.visible = true;
+        arrowV.setDirection(curV.clone().normalize());
+        arrowV.setLength(curV.length(), 0.3, 0.1);
+        
+        arrowPll.setDirection(curPll.clone().normalize());
+        arrowPll.setLength(curPll.length(), 0.3, 0.1);
+        
+        arrowPerp.setDirection(curPerp.clone().normalize());
+        arrowPerp.setLength(curPerp.length(), 0.3, 0.1);
+        
+        // in onesided, we hide arrowV and show the glowing blob and partial vector
+    } else if (mode === 'onesided') {
+        arrowV.visible = false;
+        trivectorVolume.visible = true;
+        trivectorVolume.rotation.y = -rad; // make the blob twist
+        const s = 1 + Math.sin(rad/2) * 1.5; // blob grows with angle
+        trivectorVolume.scale.set(s,s,s);
+    }
+}
+
+// UI bindings
+const btnOne = document.getElementById('btn-onesided');
+const btnTwo = document.getElementById('btn-twosided');
+const btnReset = document.getElementById('btn-reset');
+const sliderTheta = document.getElementById('angle-theta');
+const valTheta = document.getElementById('angle-theta-val');
+const overlay = document.getElementById('math-overlay');
+const statusPanel = document.getElementById('status-panel');
+
+chkProj.addEventListener('change', (e) => {
+    arrowPll.visible = e.target.checked;
+    arrowPerp.visible = e.target.checked;
+    document.getElementById('leg-parallel').style.display = e.target.checked ? 'flex' : 'none';
+    document.getElementById('leg-perp').style.display = e.target.checked ? 'flex' : 'none';
+});
+
+sliderTheta.addEventListener('input', (e) => {
+    theta = parseFloat(e.target.value);
+    valTheta.innerText = theta.toFixed(0) + '°';
+    updateVisuals();
+});
+
+btnOne.addEventListener('click', () => {
+    mode = 'onesided';
+    if(theta === 0) {
+        theta = 45;
+        sliderTheta.value = 45;
+        valTheta.innerText = '45°';
+    }
+    updateVisuals();
+    overlay.classList.add('visible');
+    overlay.innerHTML = `<span style="color:#ef4444">Output = Grade 1 + Grade 3 (Volume)</span>`;
+    statusPanel.innerHTML = `<b>Catastrophic Anomaly:</b><br><br>The 1D vector has chemically reacted with the 2D plane to create a 3D trivector volume.<br><br>It is structurally destroyed and smeared across dimensions.`;
+});
+
+btnTwo.addEventListener('click', () => {
+    mode = 'twosided';
+    updateVisuals();
+    overlay.classList.add('visible');
+    overlay.innerHTML = `<span style="color:#22c55e">v' = R v R̃</span> (Perfect Rotation preserved)`;
+    statusPanel.innerHTML = `<b>Geometry Preserved:</b><br><br>The reverse rotor R̃ has annihilated the trivector volume on the right side.<br><br>The spatial anomaly collapsed, yielding a perfect, solid 1D arrow. Drag the angle to see components rotating cleanly.`;
+});
+
+btnReset.addEventListener('click', () => {
+    mode = 'init';
+    theta = 0;
+    sliderTheta.value = 0;
+    valTheta.innerText = '0°';
+    updateVisuals();
+    overlay.classList.remove('visible');
+    statusPanel.innerHTML = `Click a multiplication method above to analyze its geometric output.`;
+});
+
+function resize() {
+  const r = container.getBoundingClientRect();
+  camera.aspect = r.width / r.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(r.width, r.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  
+  if(mode === 'onesided') {
+      trivectorVolume.rotation.x += 0.01;
+      trivectorVolume.rotation.z += 0.01;
+  }
+  
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§1.1 The Mirror Paradox — Pseudovector Failure</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #7ec8e3, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 340px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 12px;
+  }
+
+  /* Controls */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 20px rgba(99,102,241,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-primary.active {
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    box-shadow: 0 2px 12px rgba(239,68,68,0.3);
+  }
+  .btn-primary.active:hover {
+    box-shadow: 0 4px 20px rgba(239,68,68,0.5);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  /* Slider */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row label {
+    font-size: 12px;
+    color: #999;
+    width: 80px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #8b5cf6;
+    height: 4px;
+  }
+  .slider-row .val {
+    font-size: 12px;
+    color: #8b5cf6;
+    width: 40px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Status messages */
+  .status-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+  }
+  .status-normal {
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.2);
+    color: #86efac;
+  }
+  .status-paradox {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    color: #fca5a5;
+  }
+
+  /* ── 3D Canvas ── */
+  #three-canvas {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* ── Annotation overlay ── */
+  .annotation {
+    position: absolute;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .annotation.visible { opacity: 1; }
+  .annotation-v {
+    background: rgba(34,197,94,0.15);
+    border: 1px solid rgba(34,197,94,0.3);
+    color: #86efac;
+  }
+  .annotation-omega {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+  }
+  .annotation-omega-reflected {
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.3);
+    color: #fde68a;
+  }
+
+  /* Step indicators */
+  .steps {
+    display: flex;
+    gap: 6px;
+  }
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: background 0.3s;
+  }
+  .step-dot.active { background: #8b5cf6; }
+  .step-dot.done { background: rgba(139,92,246,0.4); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§1.1 The Mirror Paradox — Why ω Is Not a Real Vector</h1>
+  <p>Interactive visualization · Rotate with mouse · Scroll to zoom</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Controls</h3>
+      <button class="btn btn-primary" id="btn-mirror">Show Mirror Reflection</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset View</button>
+    </div>
+
+    <div class="card">
+      <h3>Animation</h3>
+      <div class="slider-row">
+        <label>Spin Speed</label>
+        <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1.0">
+        <span class="val" id="speed-val">1.0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        <span><b>v</b> — True velocity (polar vector)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>ω</b> — Angular velocity (pseudo-vector, Right-Hand Rule)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#fbbf24"></span>
+        <span><b>ω′</b> — Reflected ω (points the wrong way!)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Status</h3>
+      <div class="status-box status-normal" id="status">
+        <b>Original System:</b> A disc spins counter-clockwise in the <i>xy</i>-plane.<br><br>
+        The green velocity arrow <b>v</b> is tangent to the rim. The red arrow <b>ω</b> points UP along +<i>z</i> via the Right-Hand Rule.<br><br>
+        Click <em>"Show Mirror Reflection"</em> to apply z → −z and see the paradox.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Steps</h3>
+      <div class="steps">
+        <div class="step-dot active" id="step-0"></div>
+        <div class="step-dot" id="step-1"></div>
+        <div class="step-dot" id="step-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D viewport -->
+  <div id="three-canvas"></div>
+</div>
+
+<!-- Annotations (positioned via JS) -->
+<div class="annotation annotation-v" id="label-v">v (velocity)</div>
+<div class="annotation annotation-omega" id="label-omega">ω (angular velocity)</div>
+<div class="annotation annotation-omega-reflected" id="label-omega-ref">ω′ reflected — WRONG!</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ─── Scene setup ───
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0a12, 1);
+renderer.shadowMap.enabled = true;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(4, 3.5, 5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 0, 0);
+
+// ─── Lighting ───
+scene.add(new THREE.AmbientLight(0x404050, 1.5));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+dirLight.position.set(5, 8, 5);
+dirLight.castShadow = true;
+scene.add(dirLight);
+const pointLight = new THREE.PointLight(0x8b5cf6, 0.6, 20);
+pointLight.position.set(-3, 4, -3);
+scene.add(pointLight);
+
+// ─── Grid & axes ───
+const gridHelper = new THREE.GridHelper(8, 16, 0x222240, 0x16162a);
+scene.add(gridHelper);
+
+// Thin coordinate axes
+function makeThinAxis(dir, color, len = 4.5) {
+  const mat = new THREE.LineBasicMaterial({ color, linewidth: 1, transparent: true, opacity: 0.35 });
+  const pts = [new THREE.Vector3(0,0,0), dir.clone().multiplyScalar(len)];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(geo, mat);
+}
+scene.add(makeThinAxis(new THREE.Vector3(1,0,0), 0xff4444));
+scene.add(makeThinAxis(new THREE.Vector3(0,1,0), 0x44ff44));
+scene.add(makeThinAxis(new THREE.Vector3(0,0,1), 0x4488ff));
+
+// Axis labels
+function makeAxisLabel(text, pos, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64; canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  ctx.font = 'bold 20px Inter, sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 32, 16);
+  const tex = new THREE.CanvasTexture(canvas);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.5 }));
+  sprite.position.copy(pos);
+  sprite.scale.set(0.6, 0.3, 1);
+  return sprite;
+}
+scene.add(makeAxisLabel('x', new THREE.Vector3(4.8, 0, 0), '#ff6666'));
+scene.add(makeAxisLabel('y', new THREE.Vector3(0, 0, 4.8), '#6688ff'));
+scene.add(makeAxisLabel('z', new THREE.Vector3(0, 4.8, 0), '#66ff66'));
+
+// ─── Mirror plane (semi-transparent, shown when reflected) ───
+const mirrorGeo = new THREE.PlaneGeometry(8, 8);
+const mirrorMat = new THREE.MeshBasicMaterial({
+  color: 0x8b5cf6,
+  transparent: true,
+  opacity: 0,
+  side: THREE.DoubleSide,
+  depthWrite: false
+});
+const mirrorPlane = new THREE.Mesh(mirrorGeo, mirrorMat);
+mirrorPlane.rotation.x = Math.PI / 2;
+mirrorPlane.position.y = 0;
+scene.add(mirrorPlane);
+
+// ─── Disc ───
+const discRadius = 1.5;
+const discThickness = 0.08;
+const discGeo = new THREE.CylinderGeometry(discRadius, discRadius, discThickness, 64);
+const discMat = new THREE.MeshPhysicalMaterial({
+  color: 0x3a3a5c,
+  metalness: 0.4,
+  roughness: 0.5,
+  transparent: true,
+  opacity: 0.85,
+  clearcoat: 0.3
+});
+const disc = new THREE.Mesh(discGeo, discMat);
+disc.position.y = 1.5;
+disc.castShadow = true;
+scene.add(disc);
+
+// Rim ring (visual aid)
+const rimGeo = new THREE.TorusGeometry(discRadius, 0.025, 16, 64);
+const rimMat = new THREE.MeshBasicMaterial({ color: 0x7c7caa });
+const rim = new THREE.Mesh(rimGeo, rimMat);
+rim.rotation.x = Math.PI / 2;
+disc.add(rim);
+
+// Small marker dot on rim to show rotation
+const markerGeo = new THREE.SphereGeometry(0.07, 16, 16);
+const markerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const marker = new THREE.Mesh(markerGeo, markerMat);
+marker.position.set(discRadius, 0, 0);
+disc.add(marker);
+
+// ─── Reflected disc ───
+const discRefMat = new THREE.MeshPhysicalMaterial({
+  color: 0x3a3a5c,
+  metalness: 0.4,
+  roughness: 0.5,
+  transparent: true,
+  opacity: 0,
+  clearcoat: 0.3
+});
+const discRef = new THREE.Mesh(discGeo.clone(), discRefMat);
+discRef.position.y = -1.5;
+discRef.castShadow = true;
+scene.add(discRef);
+
+const rimRef = new THREE.Mesh(rimGeo.clone(), new THREE.MeshBasicMaterial({ color: 0x7c7caa, transparent: true, opacity: 0 }));
+rimRef.rotation.x = Math.PI / 2;
+discRef.add(rimRef);
+const markerRef = new THREE.Mesh(markerGeo.clone(), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+markerRef.position.set(discRadius, 0, 0);
+discRef.add(markerRef);
+
+// ─── Arrow helper factory ───
+function makeArrow(dir, origin, length, color, headLen = 0.2, headWidth = 0.1) {
+  const arrow = new THREE.ArrowHelper(
+    dir.clone().normalize(),
+    origin.clone(),
+    length,
+    color,
+    headLen,
+    headWidth
+  );
+  return arrow;
+}
+
+// Velocity arrow (green) — tangent to rim at marker position
+const vArrow = makeArrow(new THREE.Vector3(0, 0, 1), new THREE.Vector3(discRadius, 1.5, 0), 1.2, 0x22c55e, 0.2, 0.1);
+scene.add(vArrow);
+
+// Angular velocity arrow (red) — pointing UP for CCW rotation
+const omegaArrow = makeArrow(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1.5, 0), 2.0, 0xef4444, 0.25, 0.12);
+scene.add(omegaArrow);
+
+// Reflected velocity arrow (green, dimmer)
+const vRefArrow = makeArrow(new THREE.Vector3(0, 0, 1), new THREE.Vector3(discRadius, -1.5, 0), 1.2, 0x22c55e, 0.2, 0.1);
+vRefArrow.visible = false;
+scene.add(vRefArrow);
+
+// Reflected omega — geometric reflection points DOWN (THIS IS THE PARADOX)
+const omegaRefArrow = makeArrow(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, -1.5, 0), 2.0, 0xfbbf24, 0.25, 0.12);
+omegaRefArrow.visible = false;
+scene.add(omegaRefArrow);
+
+// Correct omega for reflected disc — should point UP (same CCW spin in xy)
+// We'll draw a dashed "ghost" to show the correct direction
+const correctOmegaGeo = new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0, -1.5, 0),
+  new THREE.Vector3(0, -1.5 + 2.0, 0)
+]);
+const correctOmegaMat = new THREE.LineDashedMaterial({
+  color: 0x22c55e,
+  dashSize: 0.15,
+  gapSize: 0.1,
+  transparent: true,
+  opacity: 0
+});
+const correctOmegaLine = new THREE.Line(correctOmegaGeo, correctOmegaMat);
+correctOmegaLine.computeLineDistances();
+scene.add(correctOmegaLine);
+
+// ─── Rotation direction arc (CCW arrow on disc) ───
+function makeArcArrow(y, opacity = 1.0) {
+  const curve = new THREE.EllipseCurve(0, 0, 0.6, 0.6, 0, Math.PI * 1.5, false, 0);
+  const pts2D = curve.getPoints(50);
+  const pts3D = pts2D.map(p => new THREE.Vector3(p.x, 0, p.y));
+  const geo = new THREE.BufferGeometry().setFromPoints(pts3D);
+  const mat = new THREE.LineBasicMaterial({ color: 0xaaaacc, transparent: true, opacity });
+  const arc = new THREE.Line(geo, mat);
+  arc.position.y = y;
+  return arc;
+}
+const arcArrow = makeArcArrow(1.5 + discThickness / 2 + 0.02);
+disc.add(arcArrow);
+// We offset to local coords: disc is at y=1.5, arc is relative
+arcArrow.position.y = discThickness / 2 + 0.02;
+
+// ─── State ───
+let showMirror = false;
+let spinSpeed = 1.0;
+let angle = 0;
+const clock = new THREE.Clock();
+
+// ─── UI ───
+const btnMirror = document.getElementById('btn-mirror');
+const btnReset = document.getElementById('btn-reset');
+const speedSlider = document.getElementById('speed');
+const speedVal = document.getElementById('speed-val');
+const statusBox = document.getElementById('status');
+const labelV = document.getElementById('label-v');
+const labelOmega = document.getElementById('label-omega');
+const labelOmegaRef = document.getElementById('label-omega-ref');
+
+btnMirror.addEventListener('click', () => {
+  showMirror = !showMirror;
+  btnMirror.textContent = showMirror ? 'Hide Mirror Reflection' : 'Show Mirror Reflection';
+  btnMirror.classList.toggle('active', showMirror);
+
+  // Update step dots
+  document.getElementById('step-0').className = showMirror ? 'step-dot done' : 'step-dot active';
+  document.getElementById('step-1').className = showMirror ? 'step-dot active' : 'step-dot';
+  document.getElementById('step-2').className = showMirror ? 'step-dot active' : 'step-dot';
+
+  if (showMirror) {
+    statusBox.className = 'status-box status-paradox';
+    statusBox.innerHTML = `
+      <b>⚠ Mirror Paradox Revealed!</b><br><br>
+      The reflected disc still spins <em>the same way</em> in the <i>xy</i>-plane. The velocity <b>v</b> reflects correctly.<br><br>
+      But look at <b style="color:#fbbf24">ω′</b>: geometric reflection sends ω to <em>point DOWN</em>. Yet applying the Right-Hand Rule to the reflected (still-CCW) disc says ω should point <em>UP</em>.<br><br>
+      <b>The "arrow of rotation" is a ghost.</b> The pseudovector ω does not belong to the physical geometry of the disc. <em>Geometric Algebra resolves this by representing rotation as an oriented plane, not an arrow.</em>
+    `;
+  } else {
+    statusBox.className = 'status-box status-normal';
+    statusBox.innerHTML = `
+      <b>Original System:</b> A disc spins counter-clockwise in the <i>xy</i>-plane.<br><br>
+      The green velocity arrow <b>v</b> is tangent to the rim. The red arrow <b>ω</b> points UP along +<i>z</i> via the Right-Hand Rule.<br><br>
+      Click <em>"Show Mirror Reflection"</em> to apply z → −z and see the paradox.
+    `;
+  }
+});
+
+btnReset.addEventListener('click', () => {
+  camera.position.set(4, 3.5, 5);
+  controls.target.set(0, 0, 0);
+  controls.update();
+});
+
+speedSlider.addEventListener('input', () => {
+  spinSpeed = parseFloat(speedSlider.value);
+  speedVal.textContent = spinSpeed.toFixed(1);
+});
+
+// ─── Projection to screen ───
+function toScreen(worldPos) {
+  const v = worldPos.clone().project(camera);
+  const rect = renderer.domElement.getBoundingClientRect();
+  return {
+    x: (v.x * 0.5 + 0.5) * rect.width + rect.left,
+    y: (-v.y * 0.5 + 0.5) * rect.height + rect.top
+  };
+}
+
+function positionLabel(el, worldPos, offsetX = 15, offsetY = -15) {
+  const s = toScreen(worldPos);
+  el.style.left = (s.x + offsetX) + 'px';
+  el.style.top = (s.y + offsetY) + 'px';
+}
+
+// ─── Resize ───
+function resize() {
+  const rect = container.getBoundingClientRect();
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─── Animation ───
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  angle += spinSpeed * dt;
+
+  // Rotate disc (around local Y which is world Y for the disc)
+  disc.rotation.y = angle;
+
+  // Update velocity arrow — tangent to rim at marker world position
+  const markerWorld = new THREE.Vector3();
+  marker.getWorldPosition(markerWorld);
+  // Tangent direction in world space (perpendicular to radial, in xz-plane)
+  const radial = new THREE.Vector3(markerWorld.x, 0, markerWorld.z).normalize();
+  const tangent = new THREE.Vector3(-radial.z, 0, radial.x); // CCW tangent
+  vArrow.position.copy(markerWorld);
+  vArrow.setDirection(tangent);
+
+  // Mirror reflection
+  const targetMirrorOpacity = showMirror ? 0.08 : 0;
+  mirrorMat.opacity += (targetMirrorOpacity - mirrorMat.opacity) * 0.08;
+
+  const targetRefOpacity = showMirror ? 0.6 : 0;
+  discRefMat.opacity += (targetRefOpacity - discRefMat.opacity) * 0.08;
+  rimRef.material.opacity += (targetRefOpacity - rimRef.material.opacity) * 0.08;
+  markerRef.material.opacity += (targetRefOpacity - markerRef.material.opacity) * 0.08;
+
+  // Reflected disc mirrors rotation
+  discRef.rotation.y = angle; // Same rotation — mirror in z doesn't change xy-plane spin
+
+  // Reflected velocity arrow
+  vRefArrow.visible = showMirror;
+  if (showMirror) {
+    const refMarkerWorld = new THREE.Vector3();
+    markerRef.getWorldPosition(refMarkerWorld);
+    const refRadial = new THREE.Vector3(refMarkerWorld.x, 0, refMarkerWorld.z).normalize();
+    const refTangent = new THREE.Vector3(-refRadial.z, 0, refRadial.x);
+    vRefArrow.position.copy(refMarkerWorld);
+    vRefArrow.setDirection(refTangent);
+  }
+
+  // Reflected omega
+  omegaRefArrow.visible = showMirror;
+  correctOmegaMat.opacity += ((showMirror ? 0.5 : 0) - correctOmegaMat.opacity) * 0.08;
+
+  // Annotations
+  labelV.classList.toggle('visible', true);
+  positionLabel(labelV, markerWorld, 15, -25);
+
+  labelOmega.classList.toggle('visible', true);
+  positionLabel(labelOmega, new THREE.Vector3(0, 3.2, 0), 15, -10);
+
+  labelOmegaRef.classList.toggle('visible', showMirror);
+  if (showMirror) {
+    positionLabel(labelOmegaRef, new THREE.Vector3(0, -3.2, 0), 15, 5);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>

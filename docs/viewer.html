@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Demo Viewer — Geometric Algebra for Classical & Relativistic Mechanics</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0A1628;
+      --navy-panel: #0F213B;
+      --gold: #E0A93E;
+      --teal: #62C4D0;
+      --cream: #F3EFE6;
+      --muted: #B8C6D6;
+    }
+    html, body {
+      height: 100%;
+      background: var(--navy);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: linear-gradient(135deg, #07101E 0%, var(--navy-panel) 100%);
+      border-bottom: 1px solid rgba(224, 169, 62, 0.35);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(224, 169, 62, 0.45);
+      background: rgba(15, 33, 59, 0.85);
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      background: rgba(224, 169, 62, 0.16);
+      border-color: var(--gold);
+    }
+    .btn-gold {
+      background: rgba(224, 169, 62, 0.18);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select {
+      background: #07101E;
+      color: var(--cream);
+      border: 1px solid rgba(98, 196, 208, 0.45);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      max-width: min(430px, 68vw);
+    }
+    .meta-tag {
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .frame-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      background: #060a14;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    @media (max-width: 720px) {
+      .meta-tag { display: none; }
+      .topbar { padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a class="btn" href="./index.html#demos">&larr; Companion Site</a>
+      <span class="meta-tag" id="trackLabel">Interactive Lab</span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prevBtn" type="button" title="Previous Demo">&lsaquo; Prev</button>
+      <select id="demoSelect" aria-label="Select interactive Geometric Algebra demo"></select>
+      <button class="btn" id="nextBtn" type="button" title="Next Demo">Next &rsaquo;</button>
+      <a class="btn btn-gold" id="rawLink" href="./demos/mirror_paradox.html" target="_blank" rel="noopener">Open Fullscreen &#x2197;</a>
+    </div>
+  </header>
+  <main class="frame-wrap">
+    <iframe id="demoFrame" title="Interactive Geometric Algebra Demo" allow="fullscreen"></iframe>
+  </main>
+  <script>
+    const DEMOS = [
+      { slug: "mirror_paradox", track: "Track 1 · Foundations", title: "1.1 The Mirror Paradox — Pseudovector Failure" },
+      { slug: "breathing_multivector", track: "Track 1 · Foundations", title: "1.2 The Breathing Multivector — Geometric Product" },
+      { slug: "pascal_hierarchy", track: "Track 1 · Foundations", title: "1.3 Pascal Hierarchy — Grade Structure of G3" },
+      { slug: "shape_shifting_bivector", track: "Track 1 · Foundations", title: "1.4 The Shape-Shifting Bivector — Shear Invariance" },
+      { slug: "dimensional_collapse", track: "Track 2 · Bivectors & EM", title: "2.1 Dimensional Collapse — Cross Product vs. Bivector" },
+      { slug: "duality_machine", track: "Track 2 · Bivectors & EM", title: "2.2 The Duality Machine — Bivector <-> Normal Vector" },
+      { slug: "parity_engine", track: "Track 2 · Bivectors & EM", title: "2.3 The Parity Engine — Pseudovector vs. Bivector" },
+      { slug: "cyclotron_plane", track: "Track 2 · Bivectors & EM", title: "2.4 The Cyclotron Plane — B-Field Bivector Eddies" },
+      { slug: "gimbal_lock", track: "Track 3 · Rotors & Spin(3)", title: "3.1 Gimbal Lock Singularity vs. Spin(3) Rotor" },
+      { slug: "kaleidoscope_engine", track: "Track 3 · Rotors & Spin(3)", title: "3.2 The Kaleidoscope Engine — Double Reflection" },
+      { slug: "exponential_slerp", track: "Track 3 · Rotors & Spin(3)", title: "3.3 The Continuous Rotor (Bivector SLERP)" },
+      { slug: "sandwich_product", track: "Track 3 · Rotors & Spin(3)", title: "3.4 The Bivector Sandwich & Grade Preservation" },
+      { slug: "kinematics_canvas", track: "Track 4 · Kinematics & Filtering", title: "4.1 Coordinate-Free Kinematic Canvas" },
+      { slug: "autonomous_geometric_filter", track: "Track 4 · Kinematics & Filtering", title: "4.2 Autonomous Geometric Filter (PGA / Rotor State)" }
+    ];
+
+    const selectEl = document.getElementById("demoSelect");
+    const frameEl = document.getElementById("demoFrame");
+    const rawLink = document.getElementById("rawLink");
+    const trackLabel = document.getElementById("trackLabel");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    DEMOS.forEach((d, idx) => {
+      const opt = document.createElement("option");
+      opt.value = d.slug;
+      opt.textContent = d.title;
+      selectEl.appendChild(opt);
+    });
+
+    function loadDemo(slug, pushState = true) {
+      let idx = DEMOS.findIndex((d) => d.slug === slug);
+      if (idx < 0) idx = 0;
+      const demo = DEMOS[idx];
+      const url = `./demos/${demo.slug}.html`;
+      frameEl.src = url;
+      rawLink.href = url;
+      selectEl.value = demo.slug;
+      trackLabel.textContent = demo.track;
+      document.title = `${demo.title} — Interactive Demo`;
+      if (pushState) {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set("demo", demo.slug);
+        window.history.replaceState({}, "", nextUrl);
+      }
+      prevBtn.onclick = () => loadDemo(DEMOS[(idx - 1 + DEMOS.length) % DEMOS.length].slug);
+      nextBtn.onclick = () => loadDemo(DEMOS[(idx + 1) % DEMOS.length].slug);
+    }
+
+    selectEl.addEventListener("change", () => loadDemo(selectEl.value));
+    const params = new URLSearchParams(window.location.search);
+    loadDemo(params.get("demo") || DEMOS[0].slug, false);
+  </script>
+</body>
+</html>

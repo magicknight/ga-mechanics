@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§3.2 The Kaleidoscope Engine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #7ec8e3, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 370px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 12px;
+  }
+
+  /* Controls */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(59,130,246,0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 20px rgba(59,130,246,0.5);
+    transform: translateY(-1px);
+  }
+  
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #f87171);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(239,68,68,0.3);
+  }
+  .btn-danger:hover {
+    box-shadow: 0 4px 20px rgba(239,68,68,0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  /* Slider */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .slider-row label {
+    font-size: 12px;
+    color: #999;
+    width: 120px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #8b5cf6;
+    height: 4px;
+  }
+  .slider-row .val {
+    font-size: 12px;
+    color: #8b5cf6;
+    width: 48px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Status messages */
+  .status-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+  }
+  .status-info {
+    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(96,165,250,0.2);
+    color: #93c5fd;
+  }
+
+  /* ── 3D Canvas ── */
+  #three-canvas {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  /* ── Math overlay ── */
+  .math-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,10,18,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-size: 14px;
+    z-index: 5;
+    backdrop-filter: blur(8px);
+    text-align: center;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§3.2 The Kaleidoscope Engine</h1>
+  <p>Two reflections mathematically fuse to create a pure, continuous rotation.</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Sequence</h3>
+      <button class="btn btn-primary" id="btn-step1">Step 1: First Reflection (-nvn)</button>
+      <button class="btn btn-danger" id="btn-step2" disabled style="opacity: 0.5;">Step 2: Second Reflection (-mv'm)</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset</button>
+    </div>
+
+    <div class="card">
+      <h3>Mirrors</h3>
+      <div class="slider-row">
+        <label>Angle between (θ)</label>
+        <input type="range" id="angle-theta" min="0" max="180" step="1" value="45">
+        <span class="val" id="angle-theta-val">45°</span>
+      </div>
+      <div class="slider-row">
+        <label>Rotate Book (α)</label>
+        <input type="range" id="angle-alpha" min="0" max="360" step="1" value="0">
+        <span class="val" id="angle-alpha-val">0°</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#e0e0e8"></span>
+        <span><b>v</b> — Original vector (Right-handed)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#3b82f6"></span>
+        <span><b>v'</b> — 1st Reflection (Left-handed)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>v''</b> — 2nd Reflection (Right-handed)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:rgba(255,255,255,0.2); border: 1px solid #fff"></span>
+        <span><b>Mirrors n & m</b> — Plane of reflection</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>The "No Axis" Epiphany</h3>
+      <div class="status-box status-info">
+        Note the asymmetric "L" shape. The first bounce violently inverts its parity. The second bounce restores it.<br><br>
+        Change the <b>Rotate Book (α)</b> slider to manually rotate the mirrors together. Notice that as long as the relative angle θ is constant, the final red vector <b>v''</b> does not move at all! The rotation solely depends on the geometric product <b>mn</b>.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D viewport -->
+  <div id="three-canvas">
+    <div class="math-overlay" id="math-overlay">
+      <span style="color:#e0e0e8">v</span>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ─── Scene setup ───
+const container = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setClearColor(0x0a0a12, 1);
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(6, 6, 8);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 1, 0);
+
+// ─── Lighting ───
+scene.add(new THREE.AmbientLight(0x404050, 2.0));
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+dirLight.position.set(5, 8, 5);
+scene.add(dirLight);
+
+// ─── Grid ───
+const gridHelper = new THREE.GridHelper(10, 20, 0x222240, 0x16162a);
+scene.add(gridHelper);
+
+// ─── Mirrors (Planes) ───
+// We will represent mirrors as semi-transparent planes intersecting at the Y axis.
+const planeGeo = new THREE.PlaneGeometry(6, 4);
+const mirrorNMat = new THREE.MeshBasicMaterial({ color: 0x8ab4f8, transparent: true, opacity: 0.15, side: THREE.DoubleSide });
+const mirrorMMat = new THREE.MeshBasicMaterial({ color: 0xf28b82, transparent: true, opacity: 0.15, side: THREE.DoubleSide });
+
+const mirrorN = new THREE.Mesh(planeGeo, mirrorNMat);
+const mirrorM = new THREE.Mesh(planeGeo, mirrorMMat);
+
+// By default PlaneGeometry is in XY. We want them in XY but extending along Z maybe?
+// Let's make the intersection the Y axis. Plane normal is in XZ plane.
+mirrorN.position.y = 2; // Move up so bottom edge is at y=0
+mirrorM.position.y = 2;
+
+// Add borders to mirrors
+const edgesGeo = new THREE.EdgesGeometry(planeGeo);
+const lineN = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: 0x8ab4f8, transparent: true, opacity: 0.5 }));
+const lineM = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: 0xf28b82, transparent: true, opacity: 0.5 }));
+mirrorN.add(lineN);
+mirrorM.add(lineM);
+
+scene.add(mirrorN);
+scene.add(mirrorM);
+
+// Function to get a reflection matrix across a plane with normal n
+function getReflectionMatrix(normal) {
+  const nx = normal.x, ny = normal.y, nz = normal.z;
+  const m = new THREE.Matrix4();
+  m.set(
+    1 - 2*nx*nx, -2*nx*ny,   -2*nx*nz,   0,
+    -2*nx*ny,    1 - 2*ny*ny, -2*ny*nz,  0,
+    -2*nx*nz,    -2*ny*nz,   1 - 2*nz*nz, 0,
+    0,           0,          0,          1
+  );
+  return m;
+}
+
+// ─── "L" Shape Vector ───
+// Creates an asymmetric arrow to easily track parity
+function createLVector(colorStr) {
+  const group = new THREE.Group();
+  const color = new THREE.Color(colorStr);
+  
+  // Main shaft
+  const mainLen = 3;
+  const dir = new THREE.Vector3(1, 0, 0); // Pointing +X
+  const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0,0,0), mainLen, color, 0.4, 0.2);
+  group.add(arrow);
+  
+  // Side appendage for parity
+  // Positioned at X=2, pointing +Z
+  const sideDir = new THREE.Vector3(0, 0, 1);
+  const sideLen = 0.8;
+  const sideArrow = new THREE.ArrowHelper(sideDir, new THREE.Vector3(2, 0, 0), sideLen, colorStr, 0.25, 0.12);
+  group.add(sideArrow);
+  
+  return group;
+}
+
+const v = createLVector(0xe0e0e8);
+const vPrime = createLVector(0x3b82f6);
+const vDoublePrime = createLVector(0xef4444);
+
+// Initial position of v
+v.rotation.y = Math.PI / 6; // Just an arbitrary starting angle
+v.position.y = 2; // Lifted up a bit
+scene.add(v);
+
+// We keep v' and v'' initially computed but not added to scene until steps are clicked
+vPrime.position.y = 2;
+vDoublePrime.position.y = 2;
+
+// ─── Arc ───
+const arcMat = new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.5, linewidth: 2 });
+let arcLine = null;
+
+// ─── State ───
+let theta = 45; // Degrees
+let alpha = 0;  // Degrees
+let step = 0;   // 0: original, 1: one reflection, 2: two reflections
+
+const thetaSlider = document.getElementById('angle-theta');
+const alphaSlider = document.getElementById('angle-alpha');
+const thetaVal = document.getElementById('angle-theta-val');
+const alphaVal = document.getElementById('angle-alpha-val');
+
+const btnStep1 = document.getElementById('btn-step1');
+const btnStep2 = document.getElementById('btn-step2');
+const btnReset = document.getElementById('btn-reset');
+const mathOverlay = document.getElementById('math-overlay');
+
+function updateGeometry() {
+  const radTheta = THREE.MathUtils.degToRad(theta);
+  const radAlpha = THREE.MathUtils.degToRad(alpha);
+
+  // Mirror 1 is at angle alpha, so its plane is rotated by alpha.
+  // The normal is at alpha + 90 deg.
+  mirrorN.rotation.y = radAlpha;
+  const normalN = new THREE.Vector3(Math.sin(radAlpha), 0, Math.cos(radAlpha)).normalize();
+  
+  // Mirror 2 is at angle alpha + theta.
+  mirrorM.rotation.y = radAlpha + radTheta;
+  const normalM = new THREE.Vector3(Math.sin(radAlpha + radTheta), 0, Math.cos(radAlpha + radTheta)).normalize();
+
+  // Compute v'
+  vPrime.matrixAutoUpdate = false;
+  vPrime.matrix.copy(v.matrixWorld); // Start with v's transform
+  const refN = getReflectionMatrix(normalN);
+  vPrime.matrix.premultiply(refN);
+  
+  // Compute v''
+  vDoublePrime.matrixAutoUpdate = false;
+  vDoublePrime.matrix.copy(vPrime.matrix);
+  const refM = getReflectionMatrix(normalM);
+  vDoublePrime.matrix.premultiply(refM);
+
+  // Update Arc if showing step 2
+  if (arcLine) scene.remove(arcLine);
+  if (step === 2) {
+    // Determine the angle from v to v''
+    const startVec = new THREE.Vector3(1, 0, 0).applyMatrix4(v.matrixWorld).setY(0).normalize();
+    const endVec = new THREE.Vector3(1, 0, 0).applyMatrix4(vDoublePrime.matrix).setY(0).normalize();
+    
+    // The rotation angle is exactly 2*theta
+    const pts = [];
+    const segments = 64;
+    const r = 3; // radius matching v length
+    for (let i = 0; i <= segments; i++) {
+        // We interpolate from startVec by turning angle
+        const t = i / segments;
+        const currentAngle = t * (2 * radTheta);
+        
+        // Rotate startVec by currentAngle around Y
+        const axis = new THREE.Vector3(0, 1, 0);
+        const p = startVec.clone().applyAxisAngle(axis, currentAngle).multiplyScalar(r);
+        p.y = 2;
+        pts.push(p);
+    }
+    const arcGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    arcLine = new THREE.Line(arcGeo, arcMat);
+    scene.add(arcLine);
+  }
+}
+
+// ─── Events ───
+thetaSlider.addEventListener('input', () => {
+  theta = parseInt(thetaSlider.value);
+  thetaVal.textContent = theta + '°';
+  updateGeometry();
+});
+
+alphaSlider.addEventListener('input', () => {
+  alpha = parseInt(alphaSlider.value);
+  alphaVal.textContent = alpha + '°';
+  updateGeometry();
+});
+
+btnStep1.addEventListener('click', () => {
+  if (step === 0) {
+    step = 1;
+    scene.add(vPrime);
+    btnStep1.disabled = true;
+    btnStep1.style.opacity = '0.5';
+    btnStep2.disabled = false;
+    btnStep2.style.opacity = '1';
+    mathOverlay.innerHTML = `<span style="color:#e0e0e8">v</span> &rarr; <span style="color:#3b82f6">v' = -n v n</span> (Left-Handed)`;
+  }
+});
+
+btnStep2.addEventListener('click', () => {
+  if (step === 1) {
+    step = 2;
+    scene.add(vDoublePrime);
+    btnStep2.disabled = true;
+    btnStep2.style.opacity = '0.5';
+    mathOverlay.innerHTML = `<span style="color:#e0e0e8">v</span> &rarr; <span style="color:#3b82f6">-n v n</span> &rarr; <span style="color:#ef4444">v'' = (mn) v (nm)</span> (Rotated 2&theta;)`;
+    updateGeometry(); // To draw the arc
+  }
+});
+
+btnReset.addEventListener('click', () => {
+  step = 0;
+  scene.remove(vPrime);
+  scene.remove(vDoublePrime);
+  if (arcLine) scene.remove(arcLine);
+  btnStep1.disabled = false;
+  btnStep1.style.opacity = '1';
+  btnStep2.disabled = true;
+  btnStep2.style.opacity = '0.5';
+  mathOverlay.innerHTML = `<span style="color:#e0e0e8">v</span>`;
+});
+
+// Resize
+function resize() {
+  const rect = container.getBoundingClientRect();
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(rect.width, rect.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Initial setup
+updateGeometry();
+
+// Animation Loop
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

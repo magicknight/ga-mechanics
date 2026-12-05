@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geometric Algebra for Classical and Relativistic Mechanics — Zhihua Liang</title>
+  <meta name="description" content="Companion site for Geometric Algebra for Classical and Relativistic Mechanics by Zhihua Liang: 14 interactive WebGL/Canvas demos, 8 pure-NumPy labs, 11/11 SageMath/SymPy/SciPy verification, Lean 4 certificates, and free Sample PDF.">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #07101E;
+      --navy: #0A1628;
+      --panel: #0F213B;
+      --panel-alt: #132948;
+      --border: rgba(224, 169, 62, 0.28);
+      --border-soft: rgba(184, 198, 214, 0.16);
+      --gold: #E0A93E;
+      --teal: #62C4D0;
+      --cream: #F3EFE6;
+      --muted: #B8C6D6;
+      --maxw: 1180px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 18% 0%, #112442 0%, var(--bg) 56%);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+    /* Top Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 16, 30, 0.90);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 22px;
+      max-width: var(--maxw);
+      margin: 0 auto;
+    }
+    .nav-logo {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--cream); text-decoration: none; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: rgba(15, 33, 59, 0.85);
+      color: var(--cream);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      background: rgba(224, 169, 62, 0.16);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #07101E;
+      border-color: var(--gold);
+    }
+    .btn-primary:hover {
+      background: #eab957;
+      border-color: #eab957;
+      color: #07101E;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    /* Hero */
+    .hero { padding: 56px 0 48px; border-bottom: 1px solid var(--border-soft); }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      color: var(--teal);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 4.1vw, 46px);
+      line-height: 1.14;
+      color: var(--cream);
+      margin-bottom: 14px;
+    }
+    .subtitle {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--gold);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+    .byline {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .byline strong { color: var(--cream); }
+    .lead {
+      font-size: 16px;
+      color: #D9E2EC;
+      margin-bottom: 22px;
+      max-width: 64ch;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+    .pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 33, 59, 0.9);
+      border: 1px solid rgba(98, 196, 208, 0.35);
+      color: var(--teal);
+    }
+    .pill.gold {
+      border-color: rgba(224, 169, 62, 0.45);
+      color: var(--gold);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .cover-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .cover-card img {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+    }
+    .cover-caption {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section { padding: 56px 0; border-bottom: 1px solid var(--border-soft); }
+    .sec-head { margin-bottom: 28px; }
+    .sec-head h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 3vw, 32px);
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .sec-head p { color: var(--muted); max-width: 72ch; font-size: 15.5px; }
+
+    /* Track headers & Demo Grid */
+    .track-title {
+      margin: 30px 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .track-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(224, 169, 62, 0.25);
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--teal);
+      background: rgba(98, 196, 208, 0.12);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+    .tech-tag {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .card h3 {
+      font-size: 16.5px;
+      color: var(--cream);
+      line-height: 1.3;
+    }
+    .card p {
+      font-size: 13.8px;
+      color: var(--muted);
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .raw-link {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .raw-link:hover { color: var(--gold); }
+
+    /* Plates Grid */
+    .plates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .plate-card {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .plate-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+    .plate-body { padding: 14px 16px; }
+    .plate-body h3 { font-size: 15px; color: var(--gold); margin-bottom: 5px; }
+    .plate-body p { font-size: 13px; color: var(--muted); }
+
+    /* Two-column verification + labs */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+    }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .box h3 { font-size: 19px; color: var(--gold); margin-bottom: 10px; }
+    .box p, .box li { font-size: 14.5px; color: #D7E0EB; }
+    .box ul { padding-left: 20px; margin: 10px 0 14px; }
+    .box li { margin-bottom: 6px; }
+    pre {
+      background: #060D18;
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.8px;
+      color: #8CE0E9;
+      margin: 12px 0;
+    }
+
+    /* Syllabus Table */
+    .syllabus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .part-card {
+      background: var(--panel);
+      border-top: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .part-label { font-size: 12px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; }
+    .part-card h3 { font-size: 17px; color: var(--cream); margin: 5px 0 10px; }
+    .part-card ul { list-style: none; font-size: 13.8px; color: var(--muted); }
+    .part-card li { padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    .part-card li strong { color: var(--cream); }
+
+    /* Editions */
+    .editions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .ed-card {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ed-card.featured { border-color: var(--gold); background: linear-gradient(180deg, #132847 0%, var(--panel) 100%); }
+    .ed-card h3 { font-size: 17px; color: var(--cream); }
+    .ed-spec { font-size: 12.5px; color: var(--gold); font-weight: 600; }
+    .ed-card p { font-size: 13.8px; color: var(--muted); }
+
+    footer {
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 13.5px;
+      text-align: center;
+    }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .cover-card { max-width: 340px; margin: 0 auto; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#"><span>GA</span> Mechanics &middot; Zhihua Liang</a>
+      <nav class="nav-links">
+        <a href="#demos">14 Live Demos</a>
+        <a href="#plates">Blender Plates</a>
+        <a href="#verification">Verification &amp; Labs</a>
+        <a href="#syllabus">Syllabus</a>
+        <a href="#editions">Editions</a>
+      </nav>
+      <a class="btn btn-sm" href="https://github.com/magicknight/ga-mechanics" target="_blank" rel="noopener">GitHub Repo &#x2197;</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Modern Geometric Algebra &amp; Theoretical Physics</div>
+          <h1>Geometric Algebra for Classical and Relativistic Mechanics</h1>
+          <div class="subtitle">A Coordinate-Free, Machine-Verified Reconstruction from &#x1D4A2;&#x2083; to Spacetime and Projective Geometry</div>
+          <div class="byline">By <strong>Zhihua Liang</strong> &middot; Independent Open-Verification Monograph</div>
+          <p class="lead">
+            Why learn one algebra for 3D vectors, a second for quaternions and rigid bodies, a third for Maxwell &amp; Lorentz transformations, and a fourth for spinors? Built on Clifford's unified geometric product <em>ab = a &middot; b + a &wedge; b</em>, this volume reconstructs classical and relativistic mechanics without coordinate crutches &mdash; backed by deterministic Blender artwork, interactive WebGL simulations, pure-NumPy labs, SageMath/SymPy/SciPy test suites, and Lean 4 formal proofs.
+          </p>
+          <div class="pill-row">
+            <span class="pill gold">4 Parts &middot; 12 Units</span>
+            <span class="pill">14 Interactive Demos</span>
+            <span class="pill">8 Pure-NumPy Labs</span>
+            <span class="pill">SageMath 11/11 PASS</span>
+            <span class="pill">Lean 4 Mathlib Certificates</span>
+            <span class="pill gold">0% AI-Generated Imagery</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./sample/GA_Mechanics_Sample_Color_7x10.pdf" target="_blank" rel="noopener">Download Free Sample PDF (Preface &amp; Ch. 1&ndash;2)</a>
+            <a class="btn" href="#demos">Explore 14 Live Demos</a>
+            <a class="btn" href="https://github.com/magicknight/ga-mechanics" target="_blank" rel="noopener">Browse Code &amp; Proofs</a>
+          </div>
+        </div>
+        <div class="cover-card">
+          <img src="./assets/cover_front.jpg" alt="Book cover of Geometric Algebra for Classical and Relativistic Mechanics by Zhihua Liang" loading="eager">
+          <div class="cover-caption">7" &times; 10" Edition &middot; Pure Blender 5.2 LTS Cycles Cover Plate</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos">
+      <div class="container">
+        <div class="sec-head">
+          <h2>14 Interactive Geometric Algebra Simulations</h2>
+          <p>Run every geometric concept directly in your browser. Manipulate blades, reflections, rotors, gimbal lock, electromagnetic bivectors, and 3D PGA states in real time.</p>
+        </div>
+
+        <div class="track-title">Track 1 &middot; Algebraic Foundations (&#x1D4A2;&#x2083; &amp; Multivector Grades)</div>
+        <div class="demo-grid">
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§1.1</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>The Mirror Paradox</h3>
+              <p>See why polar vectors invert across a mirror while cross-product pseudovectors flip the wrong sign &mdash; and how oriented bivectors stay exact.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=mirror_paradox">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/mirror_paradox.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§1.2</span><span class="tech-tag">Interactive Canvas</span></div>
+              <h3>The Breathing Multivector</h3>
+              <p>Rotate vectors smoothly to watch the geometric product <em>ab = a&middot;b + a&wedge;b</em> breathe between pure scalar alignment and orthogonal 2-blade area.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=breathing_multivector">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/breathing_multivector.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§1.3</span><span class="tech-tag">Interactive Canvas</span></div>
+              <h3>The Pascal Hierarchy of &#x1D4A2;&#x2083;</h3>
+              <p>Inspect the 1 &ndash; 3 &ndash; 3 &ndash; 1 grade pyramid (scalars, vectors, bivectors, pseudoscalar trivector) and watch dimension-independent blade structure unfold.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=pascal_hierarchy">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/pascal_hierarchy.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§1.4</span><span class="tech-tag">Interactive Canvas</span></div>
+              <h3>The Shape-Shifting Bivector</h3>
+              <p>Drag vertices under shear transformations to verify equivalence: bivectors represent oriented area and plane attitude, never a fixed triangle shape.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=shape_shifting_bivector">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/shape_shifting_bivector.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="track-title">Track 2 &middot; Bivectors, Duality &amp; Electromagnetism</div>
+        <div class="demo-grid">
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§2.1</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>Dimensional Collapse</h3>
+              <p>Compare the 3D-only cross product (which fails in 2D and 4D) against the dimension-agnostic exterior wedge product <em>a &wedge; b</em>.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=dimensional_collapse">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/dimensional_collapse.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§2.2</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>The Duality Machine</h3>
+              <p>Visualize Hodge duality between an intrinsic rotational plane bivector and an artificial normal vector via the unit pseudoscalar <em>I&#x2083;</em>.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=duality_machine">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/duality_machine.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§2.3</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>The Parity Engine</h3>
+              <p>Test space inversion and mirror reflections on physical currents, magnetic dipoles, and bivectors without right-hand-rule gymnastics.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=parity_engine">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/parity_engine.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§2.4</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>The Cyclotron Plane</h3>
+              <p>Watch Lorentz magnetic deflection occur directly inside the field bivector plane via left contraction <em>v &middot; B</em>.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=cyclotron_plane">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/cyclotron_plane.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="track-title">Track 3 &middot; Spin(3) Rotors, Double Cover &amp; Gimbal Lock</div>
+        <div class="demo-grid">
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§3.1</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>Gimbal Lock Singularity</h3>
+              <p>Drive ZYZ Euler angles into the <em>&theta; &rarr; 0</em> pole where rate derivatives diverge &mdash; contrasted side by side with singularity-free <em>Spin(3)</em> rotors.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=gimbal_lock">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/gimbal_lock.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§3.2</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>The Kaleidoscope Engine</h3>
+              <p>Explore the Cartan&ndash;Dieudonné theorem interactively: two reflections <em>R = nm</em> across angle <em>&theta;/2</em> compose into an exact rotation by <em>&theta;</em>.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=kaleidoscope_engine">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/kaleidoscope_engine.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§3.3</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>The Continuous Rotor (SLERP)</h3>
+              <p>Observe continuous bivector exponentiation <em>R(&alpha;) = exp(-B&theta;/2)</em> trace geodesic great-circle interpolation on <em>Spin(3)</em> and its <em>4&pi;</em> period.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=exponential_slerp">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/exponential_slerp.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§3.4</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>The Bivector Sandwich</h3>
+              <p>See why single-sided rotor multiplication leaks into trivectors whereas the sandwich product <em>R M R&#x0303;</em> annihilates grade leakage.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=sandwich_product">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/sandwich_product.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="track-title">Track 4 &middot; Coordinate-Free Kinematics &amp; Geometric Filtering</div>
+        <div class="demo-grid">
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§4.1</span><span class="tech-tag">Three.js WebGL</span></div>
+              <h3>Coordinate-Free Kinematic Canvas</h3>
+              <p>Track Darboux curve frames, orbital hodographs, and bivector angular momentum in 3D space with zero explicit rotation matrices.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=kinematics_canvas">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/kinematics_canvas.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+          <article class="card">
+            <div>
+              <div class="card-top"><span class="badge">§4.2</span><span class="tech-tag">ganja.js / PGA</span></div>
+              <h3>Autonomous Geometric Filter</h3>
+              <p>Live <em>ganja.js</em> visualization showing rotor/motor state estimation and geometric constraints free of coordinate singularities.</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-sm" href="./viewer.html?demo=autonomous_geometric_filter">Launch Demo &rarr;</a>
+              <a class="raw-link" href="./demos/autonomous_geometric_filter.html" target="_blank" rel="noopener">Fullscreen &#x2197;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="plates">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Procedural Blender Cycles Plates (Zero AI-Generated Artwork)</h2>
+          <p>Every cover and part-opener plate was modeled mathematically and ray-traced deterministically in Blender 5.2 LTS Cycles &mdash; paired with 13 dual-theme Matplotlib/SciPy quantitative figures (26 PNGs for full color &amp; strict `#000000` monochrome print).</p>
+        </div>
+        <div class="plates-grid">
+          <div class="plate-card">
+            <img src="./assets/plate_00_cover.jpg" alt="Blender Cycles cover plate: Spin(3) spherical bivector, rotor rings, and Kepler orbit">
+            <div class="plate-body">
+              <h3>Cover &amp; Title Plate</h3>
+              <p>Spherical 2-blade area patch, nested rotor rings, and hyperbolic scattering trajectories around an amber central field.</p>
+            </div>
+          </div>
+          <div class="plate-card">
+            <img src="./assets/plate_01_historical_heritage.jpg" alt="Blender Cycles Part I plate: Grade pyramid and reflection geometry">
+            <div class="plate-body">
+              <h3>Part I &middot; Algebraic Synthesis</h3>
+              <p>Geometric synthesis of Hamilton, Grassmann, and Clifford: orthogonal plane blades, wedge volumes, and reflection planes.</p>
+            </div>
+          </div>
+          <div class="plate-card">
+            <img src="./assets/plate_04_gyroscope_celestial.jpg" alt="Blender Cycles Part II plate: Precessing gyroscope and Poinsot inertia ellipsoid">
+            <div class="plate-body">
+              <h3>Part II &middot; Rotors &amp; Celestial Orbits</h3>
+              <p>Spinning asymmetric rigid body, Poinsot energy/momentum ellipsoids, and conserved Laplace&ndash;Runge&ndash;Lenz orbital geometry.</p>
+            </div>
+          </div>
+          <div class="plate-card">
+            <img src="./assets/plate_06_spacetime_em_lightcone.jpg" alt="Blender Cycles Part III plate: Relativistic light cone and EM bivector fields">
+            <div class="plate-body">
+              <h3>Part III &middot; Spacetime &amp; Electrodynamics</h3>
+              <p>Minkowski light-cone metric signature (+, &minus;, &minus;, &minus;), hyperbolic boost worldlines, and electromagnetic Faraday bivectors.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="verification">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Machine Verification &amp; Pure-NumPy Computation Labs</h2>
+          <p>Every major derivation, sign convention, and differential equation in the book is backed by runnable verification code in this repository and tested in continuous integration.</p>
+        </div>
+        <div class="two-col">
+          <div class="box">
+            <h3>1. Symbolic, Numerical &amp; Formal Proof Stack</h3>
+            <ul>
+              <li><strong>SageMath 10.10 + SymPy + SciPy (11/11 PASS)</strong>: Independent symbolic and ODE checks across Clifford algebras <code>Cl(3)</code>, <code>Cl(1,3)</code>, and degenerate 3D PGA <code>Cl(3,0,1)</code>, Kepler hodographs, GR perihelion precession, KS 4D spinor regularization, Thomas precession, Stokes/directed calculus, and GTG/Dirac spinors (<a href="https://github.com/magicknight/ga-mechanics/blob/main/verification/verify_ga_mechanics.py" target="_blank" rel="noopener"><code>verify_ga_mechanics.py</code></a>).</li>
+              <li><strong>Lean 4 + Mathlib Formal Certificates</strong>: Typechecked proof certificates over abstract <code>CliffordAlgebra Q</code> and <code>Real</code> components proving Cartan&ndash;Dieudonné involution, unit-norm rotor closure, orthogonal bivector square <em>-1</em>, trivector cancellation, and Lorentz hyperbolic boost invariance (<a href="https://github.com/magicknight/ga-mechanics/blob/main/verification/lean4/GeometricRotorNorm.lean" target="_blank" rel="noopener"><code>GeometricRotorNorm.lean</code></a>).</li>
+            </ul>
+            <a class="btn btn-sm" href="https://github.com/magicknight/ga-mechanics/blob/main/verification/verification_report.json" target="_blank" rel="noopener">View Verified 11/11 Report JSON &rarr;</a>
+          </div>
+          <div class="box">
+            <h3>2. Eight Zero-Dependency Pure-NumPy Labs (Ch. 2&ndash;9)</h3>
+            <p>Each chapter pairs theory with a concise, self-contained NumPy simulation &mdash; available as standalone <code>.py</code> scripts and executed <code>.ipynb</code> Jupyter notebooks.</p>
+            <pre>git clone https://github.com/magicknight/ga-mechanics.git
+cd ga-mechanics
+pip install -r labs/requirements.txt
+python labs/run_all_labs.py</pre>
+            <a class="btn btn-sm" href="https://github.com/magicknight/ga-mechanics/tree/main/labs/notebooks" target="_blank" rel="noopener">Open All 8 Jupyter Notebooks on GitHub &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="syllabus">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Complete 4-Part, 12-Unit Syllabus</h2>
+          <p>76 worked and graded exercises (22 full step-by-step derivations + 54 guided hints and checks) plus a 28-topic bilingual concept map and 139-entry subject index.</p>
+        </div>
+        <div class="syllabus-grid">
+          <div class="part-card">
+            <div class="part-label">Part I &middot; Preface &amp; Ch. 1&ndash;3</div>
+            <h3>Algebraic Foundations &amp; Particle Mechanics</h3>
+            <ul>
+              <li><strong>Preface:</strong> Toward a Unified Vision of Physics and Geometry</li>
+              <li><strong>Ch. 1:</strong> Mathematical Crisis of Classical Mechanics &amp; Spatial Algebra</li>
+              <li><strong>Ch. 2:</strong> Core Axioms of &#x1D4A2;&#x2083;, Bivectors &amp; Quaternion Isomorphism</li>
+              <li><strong>Ch. 3:</strong> Particle Dynamics, Darboux Frames &amp; Phasor Solutions</li>
+            </ul>
+          </div>
+          <div class="part-card">
+            <div class="part-label">Part II &middot; Ch. 4&ndash;6</div>
+            <h3>Rotors, Central Forces &amp; Analytical Mechanics</h3>
+            <ul>
+              <li><strong>Ch. 4:</strong> <em>Spin(3)</em> Rotors, Inertia Bivectors &amp; Rigid Bodies</li>
+              <li><strong>Ch. 5:</strong> Kepler Hodographs, GR Precession &amp; 4D KS Spinors</li>
+              <li><strong>Ch. 6:</strong> Multivector Variations, Noether Laws &amp; Symplectic Flow</li>
+            </ul>
+          </div>
+          <div class="part-card">
+            <div class="part-label">Part III &middot; Ch. 7&ndash;9</div>
+            <h3>Spacetime, Geometric Calculus &amp; Frontiers</h3>
+            <ul>
+              <li><strong>Ch. 7:</strong> Spacetime Algebra &#x1D4A2;&#x2081;,&#x2083;, Maxwell <em>&part;F = j/(&epsilon;&#x2080;c)</em> &amp; Thomas Precession</li>
+              <li><strong>Ch. 8:</strong> Vector Derivative &nabla;, Monogenic Functions &amp; Continuum Stress</li>
+              <li><strong>Ch. 9:</strong> 3D Projective GA (PGA) Motors, Dirac Spinors &amp; GTG</li>
+            </ul>
+          </div>
+          <div class="part-card">
+            <div class="part-label">Part IV &middot; Ch. 10&ndash;11</div>
+            <h3>Concept Panorama, Glossary &amp; Verification</h3>
+            <ul>
+              <li><strong>Ch. 10:</strong> 28-Topic Concept Panorama, Technical Glossary &amp; Reading Tracks</li>
+              <li><strong>Appendix (Ch. 11):</strong> SageMath/SymPy (11/11), Lean 4 Audit &amp; 76 Exercise Solutions</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="editions">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Editions &amp; Free Sample Preview</h2>
+          <p>Typeset cleanly at 7" &times; 10" in STIX Two Text &amp; STIX Two Math, TeX Gyre Heros, and DejaVu Sans Mono. Zero AI-generated illustrations.</p>
+        </div>
+        <div class="editions-grid">
+          <div class="ed-card featured">
+            <div>
+              <div class="ed-spec">FREE OPEN SAMPLE &middot; FULL COLOR PDF (41 PP &middot; 577 KB)</div>
+              <h3>Sample Preview (Preface + Ch. 1&ndash;2)</h3>
+              <p>Complete frontmatter, table of contents, Preface, Chapters 1&ndash;2, quantitative figures, pure-NumPy <code>G&#x2083;</code> engine lab, and chapter exercises.</p>
+            </div>
+            <a class="btn btn-primary btn-sm" href="./sample/GA_Mechanics_Sample_Color_7x10.pdf" target="_blank" rel="noopener">Download Sample PDF &rarr;</a>
+          </div>
+          <div class="ed-card">
+            <div>
+              <div class="ed-spec">AMAZON KDP PRINT &middot; 7" &times; 10" B&amp;W (244 PP)</div>
+              <h3>KDP Black &amp; White Paperback</h3>
+              <p>Dedicated high-contrast monochrome figures and shadow-lifted Blender plates calibrated for crisp offset/POD black-and-white textbook reading.</p>
+            </div>
+            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after KDP release">Amazon KDP (Launching Soon)</span>
+          </div>
+          <div class="ed-card">
+            <div>
+              <div class="ed-spec">AMAZON KDP PRINT &middot; 7" &times; 10" COLOR (244 PP)</div>
+              <h3>KDP Premium Color Hardcover</h3>
+              <p>Case-laminate hardcover using full-color double-sided textbook interior margins, color-coded vector diagrams, and Blender color studio plates.</p>
+            </div>
+            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after KDP release">Hardcover Edition (Launching Soon)</span>
+          </div>
+          <div class="ed-card">
+            <div>
+              <div class="ed-spec">LEANPUB DRM-FREE &amp; KINDLE PRINT REPLICA (232 PP)</div>
+              <h3>Full-Color Digital Editions</h3>
+              <p>DRM-free high-res PDF on Leanpub (also ideal for iPad, reMarkable, and Kindle Scribe annotation) plus Kindle Print Replica for Fire tablets &amp; Kindle Apps (not E-Ink store download).</p>
+            </div>
+            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after Leanpub &amp; Kindle release">Leanpub / Kindle (Launching Soon)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>Geometric Algebra for Classical and Relativistic Mechanics</strong> &middot; Copyright &copy; 2026 <strong>Zhihua Liang</strong></p>
+      <p style="margin-top:6px;">Companion code, notebooks, and interactive demos released under the MIT License &middot; <a href="https://github.com/magicknight/ga-mechanics" target="_blank" rel="noopener">github.com/magicknight/ga-mechanics</a></p>
+    </div>
+  </footer>
+</body>
+</html>

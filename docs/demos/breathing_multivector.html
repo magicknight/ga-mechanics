@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>§1.2 The Breathing Multivector — Geometric Product Visualized</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a12;
+    color: #e0e0e8;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #12121e 0%, #1a1a2e 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #f59e0b, #ef4444, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  /* ── Main layout ── */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── Side panel ── */
+  .panel {
+    width: 360px;
+    flex-shrink: 0;
+    padding: 20px;
+    background: #10101c;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #8b8ba0;
+    margin-bottom: 12px;
+  }
+
+  /* Slider */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row label {
+    font-size: 12px;
+    color: #999;
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #f59e0b;
+    height: 4px;
+  }
+  .slider-row .val {
+    font-size: 12px;
+    color: #f59e0b;
+    width: 50px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Buttons */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 8px;
+  }
+  .btn:last-child { margin-bottom: 0; }
+
+  .btn-preset {
+    background: rgba(255,255,255,0.06);
+    color: #c0c0d0;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .btn-preset:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .btn-preset.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.3);
+  }
+
+  /* Legend */
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .legend-item:last-child { margin-bottom: 0; }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Readout */
+  .readout {
+    font-size: 13px;
+    line-height: 1.8;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout .label {
+    color: #888;
+    display: inline-block;
+    width: 90px;
+  }
+  .readout .value {
+    font-weight: 600;
+  }
+  .readout .scalar-val { color: #f59e0b; }
+  .readout .bivector-val { color: #a78bfa; }
+  .readout .angle-val { color: #38bdf8; }
+
+  /* Status */
+  .status-box {
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    transition: all 0.4s ease;
+  }
+  .status-parallel {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    color: #fde68a;
+  }
+  .status-orthogonal {
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.2);
+    color: #c4b5fd;
+  }
+  .status-mixed {
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.2);
+    color: #7dd3fc;
+  }
+
+  /* ── Canvas ── */
+  #canvas-container {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── Equation overlay ── */
+  .equation-overlay {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 28px;
+    background: rgba(10, 10, 18, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .eq-ab { color: #e0e0e8; }
+  .eq-eq { color: #666; }
+  .eq-scalar { color: #f59e0b; }
+  .eq-plus { color: #666; }
+  .eq-bivector { color: #a78bfa; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>§1.2 The Breathing Multivector — The Geometric Product ab = a·b + a∧b</h1>
+  <p>Drag the angle slider to rotate vector b · Watch scalar and bivector parts breathe</p>
+</header>
+
+<div class="main">
+  <!-- Side panel -->
+  <div class="panel">
+
+    <div class="card">
+      <h3>Controls</h3>
+      <div class="slider-row">
+        <label>Angle θ</label>
+        <input type="range" id="angle-slider" min="0" max="360" step="1" value="45">
+        <span class="val" id="angle-val">45°</span>
+      </div>
+      <div class="slider-row">
+        <label>|b| magnitude</label>
+        <input type="range" id="mag-slider" min="0.2" max="2.0" step="0.05" value="1.0">
+        <span class="val" id="mag-val">1.00</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Quick Presets</h3>
+      <button class="btn btn-preset" id="btn-parallel">θ = 0° — Parallel (Pure Scalar)</button>
+      <button class="btn btn-preset" id="btn-45">θ = 45° — Mixed</button>
+      <button class="btn btn-preset" id="btn-orthogonal">θ = 90° — Orthogonal (Pure Bivector)</button>
+      <button class="btn btn-preset" id="btn-anti">θ = 180° — Antiparallel</button>
+      <button class="btn btn-preset" id="btn-animate">▶ Animate — Breathe Through 360°</button>
+    </div>
+
+    <div class="card">
+      <h3>Legend</h3>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#ef4444"></span>
+        <span><b>a</b> — unit vector (fixed along x-axis)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#38bdf8"></span>
+        <span><b>b</b> — vector at angle θ (draggable)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#f59e0b"></span>
+        <span><b>a·b</b> — scalar part (golden sphere)</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#a78bfa"></span>
+        <span><b>a∧b</b> — bivector part (purple parallelogram)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Readout</h3>
+      <div class="readout">
+        <div><span class="label">θ =</span> <span class="value angle-val" id="r-angle">45°</span></div>
+        <div><span class="label">a · b =</span> <span class="value scalar-val" id="r-dot">0.707</span></div>
+        <div><span class="label">a ∧ b =</span> <span class="value bivector-val" id="r-wedge">0.707 e₁₂</span></div>
+        <div><span class="label">ab =</span> <span class="value" id="r-full" style="color:#e0e0e8">0.707 + 0.707 e₁₂</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Insight</h3>
+      <div class="status-box status-mixed" id="status">
+        <b>Mixed State:</b> Both scalar and bivector parts coexist.<br><br>
+        The geometric product is a <em>continuous slider</em> between parallelness and perpendicularity. Drag θ and watch it breathe.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Canvas viewport -->
+  <div id="canvas-container">
+    <canvas id="main-canvas"></canvas>
+
+    <div class="equation-overlay" id="equation">
+      <span class="eq-ab">ab</span>
+      <span class="eq-eq"> = </span>
+      <span class="eq-scalar" id="eq-s">0.707</span>
+      <span class="eq-plus"> + </span>
+      <span class="eq-bivector" id="eq-b">0.707 e₁₂</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Constants ───
+const COLORS = {
+  vecA:     '#ef4444',
+  vecB:     '#38bdf8',
+  scalar:   '#f59e0b',
+  bivector: '#a78bfa',
+  grid:     '#1a1a2e',
+  gridLine: '#222240',
+  bg:       '#0a0a12',
+  text:     '#888',
+  textBright: '#e0e0e8',
+};
+
+// ─── State ───
+let theta = 45; // degrees
+let magB  = 1.0;
+let animating = false;
+let animDir = 1;
+
+// ─── Canvas Setup ───
+const canvas = document.getElementById('main-canvas');
+const ctx = canvas.getContext('2d');
+const container = document.getElementById('canvas-container');
+
+function resize() {
+  const rect = container.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ─── Coordinate system ───
+function getTransform() {
+  const rect = container.getBoundingClientRect();
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const scale = Math.min(rect.width, rect.height) * 0.28;
+  return { cx, cy, scale };
+}
+
+function toScreen(x, y) {
+  const { cx, cy, scale } = getTransform();
+  return [cx + x * scale, cy - y * scale];
+}
+
+function fromScreen(sx, sy) {
+  const { cx, cy, scale } = getTransform();
+  return [(sx - cx) / scale, -(sy - cy) / scale];
+}
+
+// ─── Drawing helpers ───
+function drawGrid() {
+  const { cx, cy, scale } = getTransform();
+  const rect = container.getBoundingClientRect();
+  ctx.strokeStyle = COLORS.gridLine;
+  ctx.lineWidth = 0.5;
+
+  // Grid lines
+  for (let i = -5; i <= 5; i++) {
+    const [sx, sy] = toScreen(i, 0);
+    ctx.beginPath();
+    ctx.moveTo(sx, 0);
+    ctx.lineTo(sx, rect.height);
+    ctx.stroke();
+
+    const [sx2, sy2] = toScreen(0, i);
+    ctx.beginPath();
+    ctx.moveTo(0, sy2);
+    ctx.lineTo(rect.width, sy2);
+    ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, cy);
+  ctx.lineTo(rect.width, cy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, 0);
+  ctx.lineTo(cx, rect.height);
+  ctx.stroke();
+
+  // Axis labels
+  ctx.font = '13px Inter, sans-serif';
+  ctx.fillStyle = COLORS.text;
+  ctx.textAlign = 'center';
+  const [ex, ey] = toScreen(2.7, 0);
+  ctx.fillText('e₁', ex, ey + 20);
+  const [e2x, e2y] = toScreen(0, 2.7);
+  ctx.fillText('e₂', e2x - 20, e2y + 5);
+}
+
+function drawArrow(x0, y0, x1, y1, color, lineWidth = 3, label = '', labelOffset = 20) {
+  const [sx0, sy0] = toScreen(x0, y0);
+  const [sx1, sy1] = toScreen(x1, y1);
+
+  const dx = sx1 - sx0;
+  const dy = sy1 - sy0;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  if (len < 1) return;
+
+  const ux = dx / len;
+  const uy = dy / len;
+
+  // Shaft
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  ctx.moveTo(sx0, sy0);
+  ctx.lineTo(sx1 - ux * 12, sy1 - uy * 12);
+  ctx.stroke();
+
+  // Arrowhead
+  const headLen = 16;
+  const headAngle = Math.PI / 7;
+  const angle = Math.atan2(dy, dx);
+  ctx.beginPath();
+  ctx.fillStyle = color;
+  ctx.moveTo(sx1, sy1);
+  ctx.lineTo(sx1 - headLen * Math.cos(angle - headAngle), sy1 - headLen * Math.sin(angle - headAngle));
+  ctx.lineTo(sx1 - headLen * 0.6 * Math.cos(angle), sy1 - headLen * 0.6 * Math.sin(angle));
+  ctx.lineTo(sx1 - headLen * Math.cos(angle + headAngle), sy1 - headLen * Math.sin(angle + headAngle));
+  ctx.closePath();
+  ctx.fill();
+
+  // Label
+  if (label) {
+    ctx.font = 'bold 16px Inter, sans-serif';
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // Offset perpendicular to arrow direction
+    const perpX = -uy * labelOffset;
+    const perpY = ux * labelOffset;
+    const midX = (sx0 + sx1) / 2 + perpX;
+    const midY = (sy0 + sy1) / 2 + perpY;
+    ctx.fillText(label, midX, midY);
+  }
+}
+
+function drawBivectorParallelogram(ax, ay, bx, by, alpha) {
+  if (alpha < 0.01) return;
+  const [s0x, s0y] = toScreen(0, 0);
+  const [sax, say] = toScreen(ax, ay);
+  const [sbx, sby] = toScreen(bx, by);
+  const [sabx, saby] = toScreen(ax + bx, ay + by);
+
+  // Fill
+  ctx.beginPath();
+  ctx.moveTo(s0x, s0y);
+  ctx.lineTo(sax, say);
+  ctx.lineTo(sabx, saby);
+  ctx.lineTo(sbx, sby);
+  ctx.closePath();
+  ctx.fillStyle = `rgba(167, 139, 250, ${0.15 * alpha})`;
+  ctx.fill();
+
+  // Border
+  ctx.strokeStyle = `rgba(167, 139, 250, ${0.5 * alpha})`;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Orientation arc (small curved arrow near origin)
+  if (alpha > 0.1) {
+    drawOrientationArc(ax, ay, bx, by, alpha);
+  }
+}
+
+function drawOrientationArc(ax, ay, bx, by, alpha) {
+  const { cx, cy, scale } = getTransform();
+  const angleA = Math.atan2(ay, ax);
+  const angleB = Math.atan2(by, bx);
+
+  // Draw small arc from a's angle to b's angle
+  const radius = scale * 0.25;
+  const [ox, oy] = toScreen(0, 0);
+
+  ctx.beginPath();
+  // In screen coords, y is inverted
+  ctx.arc(ox, oy, radius, -angleA, -angleB, angleB > angleA ? true : false);
+  ctx.strokeStyle = `rgba(167, 139, 250, ${0.6 * alpha})`;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Small arrowhead at end of arc
+  const endAngle = -angleB;
+  const arrowSize = 8;
+  const tangentAngle = angleB > angleA ? endAngle - Math.PI / 2 : endAngle + Math.PI / 2;
+  const tipX = ox + radius * Math.cos(endAngle);
+  const tipY = oy + radius * Math.sin(endAngle);
+  ctx.beginPath();
+  ctx.fillStyle = `rgba(167, 139, 250, ${0.6 * alpha})`;
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(tipX - arrowSize * Math.cos(tangentAngle - 0.4), tipY - arrowSize * Math.sin(tangentAngle - 0.4));
+  ctx.lineTo(tipX - arrowSize * Math.cos(tangentAngle + 0.4), tipY - arrowSize * Math.sin(tangentAngle + 0.4));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawScalarSphere(value, alpha) {
+  if (alpha < 0.01) return;
+  const [ox, oy] = toScreen(0, 0);
+  const { scale } = getTransform();
+  const maxRadius = scale * 0.18;
+  const radius = maxRadius * alpha;
+
+  // Glow
+  const gradient = ctx.createRadialGradient(ox, oy, 0, ox, oy, radius * 1.8);
+  gradient.addColorStop(0, `rgba(245, 158, 11, ${0.3 * alpha})`);
+  gradient.addColorStop(0.5, `rgba(245, 158, 11, ${0.1 * alpha})`);
+  gradient.addColorStop(1, 'rgba(245, 158, 11, 0)');
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius * 1.8, 0, Math.PI * 2);
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  // Sphere
+  const sphereGrad = ctx.createRadialGradient(ox - radius * 0.3, oy - radius * 0.3, 0, ox, oy, radius);
+  sphereGrad.addColorStop(0, `rgba(253, 224, 130, ${0.9 * alpha})`);
+  sphereGrad.addColorStop(0.7, `rgba(245, 158, 11, ${0.8 * alpha})`);
+  sphereGrad.addColorStop(1, `rgba(180, 100, 0, ${0.6 * alpha})`);
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = sphereGrad;
+  ctx.fill();
+
+  // Label
+  if (alpha > 0.1) {
+    ctx.font = 'bold 13px Inter, sans-serif';
+    ctx.fillStyle = `rgba(245, 158, 11, ${alpha})`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`a·b = ${value.toFixed(3)}`, ox, oy + radius + 22);
+  }
+}
+
+function drawWedgeLabel(value, bx, by, alpha) {
+  if (alpha < 0.05) return;
+  const [lx, ly] = toScreen(bx * 0.5, by * 0.5 + 0.3);
+  ctx.font = 'bold 13px Inter, sans-serif';
+  ctx.fillStyle = `rgba(167, 139, 250, ${alpha})`;
+  ctx.textAlign = 'center';
+  ctx.fillText(`a∧b = ${value.toFixed(3)} e₁₂`, lx + 60, ly - 10);
+}
+
+function drawProjection(ax, ay, bx, by) {
+  // Project b onto a
+  const dotAB = ax * bx + ay * by;
+  const magA2 = ax * ax + ay * ay;
+  if (magA2 < 0.001) return;
+  const px = (dotAB / magA2) * ax;
+  const py = (dotAB / magA2) * ay;
+
+  const [sbx, sby] = toScreen(bx, by);
+  const [spx, spy] = toScreen(px, py);
+
+  // Dashed projection line
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.moveTo(sbx, sby);
+  ctx.lineTo(spx, spy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Small right angle marker
+  const dx = sbx - spx;
+  const dy = sby - spy;
+  const dLen = Math.sqrt(dx * dx + dy * dy);
+  if (dLen > 10) {
+    const markerSize = 8;
+    const ux = dx / dLen;
+    const uy = dy / dLen;
+    // Direction along a
+    const [sax, say] = toScreen(ax, ay);
+    const [s0x, s0y] = toScreen(0, 0);
+    const adx = sax - s0x;
+    const ady = say - s0y;
+    const aLen = Math.sqrt(adx * adx + ady * ady);
+    if (aLen > 1) {
+      const avx = adx / aLen;
+      const avy = ady / aLen;
+      // If projection is negative, flip direction
+      const sign = dotAB >= 0 ? 1 : -1;
+
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 1;
+      ctx.moveTo(spx + ux * markerSize, spy + uy * markerSize);
+      ctx.lineTo(spx + ux * markerSize + avx * sign * markerSize, spy + uy * markerSize + avy * sign * markerSize);
+      ctx.lineTo(spx + avx * sign * markerSize, spy + avy * sign * markerSize);
+      ctx.stroke();
+    }
+  }
+}
+
+// ─── Main render ───
+function render() {
+  const rect = container.getBoundingClientRect();
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  drawGrid();
+
+  const thetaRad = theta * Math.PI / 180;
+  const ax = 1, ay = 0;
+  const bx = magB * Math.cos(thetaRad);
+  const by = magB * Math.sin(thetaRad);
+
+  const dotVal = ax * bx + ay * by;  // a·b = |a||b|cos θ
+  const wedgeVal = ax * by - ay * bx; // a∧b component (e₁₂ coefficient)
+
+  const absDot = Math.abs(dotVal);
+  const absWedge = Math.abs(wedgeVal);
+  const maxComponent = Math.max(magB, 0.001); // for normalization
+
+  // Draw projection guide
+  drawProjection(ax, ay, bx, by);
+
+  // Draw bivector parallelogram
+  const bivectorAlpha = absWedge / maxComponent;
+  drawBivectorParallelogram(ax, ay, bx, by, Math.min(bivectorAlpha, 1));
+
+  // Wedge label - position near the parallelogram
+  drawWedgeLabel(wedgeVal, ax + bx, ay + by, Math.min(bivectorAlpha, 1));
+
+  // Draw scalar sphere
+  const scalarAlpha = absDot / maxComponent;
+  drawScalarSphere(dotVal, Math.min(scalarAlpha, 1));
+
+  // Draw vectors
+  drawArrow(0, 0, ax, ay, COLORS.vecA, 3, 'a', 22);
+  drawArrow(0, 0, bx, by, COLORS.vecB, 3, 'b', 22);
+
+  // Draw angle arc between vectors
+  if (Math.abs(theta) > 2 && Math.abs(theta) < 358) {
+    const { scale } = getTransform();
+    const [ox, oy] = toScreen(0, 0);
+    const arcRadius = scale * 0.15;
+    ctx.beginPath();
+    ctx.arc(ox, oy, arcRadius, 0, -thetaRad, thetaRad > 0);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // θ label
+    const midAngle = -thetaRad / 2;
+    ctx.font = '12px Inter, sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'center';
+    ctx.fillText('θ', ox + (arcRadius + 14) * Math.cos(midAngle), oy + (arcRadius + 14) * Math.sin(midAngle));
+  }
+
+  // ─── Update UI ───
+  document.getElementById('r-angle').textContent = theta + '°';
+  document.getElementById('r-dot').textContent = dotVal.toFixed(3);
+  document.getElementById('r-wedge').textContent = wedgeVal.toFixed(3) + ' e₁₂';
+  const fullStr = dotVal.toFixed(3) + (wedgeVal >= 0 ? ' + ' : ' − ') + Math.abs(wedgeVal).toFixed(3) + ' e₁₂';
+  document.getElementById('r-full').textContent = fullStr;
+
+  // Equation overlay
+  document.getElementById('eq-s').textContent = dotVal.toFixed(3);
+  document.getElementById('eq-b').textContent = (wedgeVal >= 0 ? '' : '−') + Math.abs(wedgeVal).toFixed(3) + ' e₁₂';
+
+  // Status box
+  const statusBox = document.getElementById('status');
+  const normTheta = ((theta % 360) + 360) % 360;
+  if (normTheta < 5 || normTheta > 355 || (normTheta > 175 && normTheta < 185)) {
+    statusBox.className = 'status-box status-parallel';
+    if (normTheta < 5 || normTheta > 355) {
+      statusBox.innerHTML = '<b>Perfect Alignment (θ ≈ 0°):</b> The vectors are parallel.<br><br>' +
+        'The bivector <b>a∧b = 0</b> vanishes—no area is swept. The geometric product is <em>purely scalar</em>: <b>ab = a·b</b>. The golden sphere is at full intensity.';
+    } else {
+      statusBox.innerHTML = '<b>Antiparallel (θ ≈ 180°):</b> The vectors point in opposite directions.<br><br>' +
+        'Still <b>a∧b = 0</b>—no area. The geometric product is purely scalar but <em>negative</em>: <b>ab = −|a||b|</b>. The scalar encoding captures orientation.';
+    }
+  } else if (Math.abs(normTheta - 90) < 5 || Math.abs(normTheta - 270) < 5) {
+    statusBox.className = 'status-box status-orthogonal';
+    statusBox.innerHTML = '<b>Perfect Orthogonality (θ ≈ 90°):</b> The vectors are perpendicular.<br><br>' +
+      'The scalar <b>a·b = 0</b> vanishes—no overlap. The geometric product is <em>purely bivector</em>: <b>ab = a∧b</b>. The purple parallelogram is at maximum area. Orthogonal vectors <em>anti-commute</em>: <b>ab = −ba</b>.';
+  } else {
+    statusBox.className = 'status-box status-mixed';
+    statusBox.innerHTML = '<b>Mixed State (θ = ' + theta + '°):</b> Both parts coexist.<br><br>' +
+      'The geometric product is a <em>multivector</em> = scalar + bivector. The golden sphere and purple area coexist, encoding the <b>complete</b> spatial relationship. No information is lost.';
+  }
+}
+
+// ─── Animation ───
+let lastTime = 0;
+function animationLoop(time) {
+  if (animating) {
+    const dt = (time - lastTime) / 1000;
+    theta = (theta + 40 * dt) % 360;
+    document.getElementById('angle-slider').value = Math.round(theta);
+    document.getElementById('angle-val').textContent = Math.round(theta) + '°';
+  }
+  lastTime = time;
+  render();
+  requestAnimationFrame(animationLoop);
+}
+requestAnimationFrame(animationLoop);
+
+// ─── Event handlers ───
+const angleSlider = document.getElementById('angle-slider');
+const angleVal = document.getElementById('angle-val');
+const magSlider = document.getElementById('mag-slider');
+const magVal = document.getElementById('mag-val');
+
+angleSlider.addEventListener('input', () => {
+  theta = parseFloat(angleSlider.value);
+  angleVal.textContent = Math.round(theta) + '°';
+  animating = false;
+  updatePresetButtons();
+});
+
+magSlider.addEventListener('input', () => {
+  magB = parseFloat(magSlider.value);
+  magVal.textContent = magB.toFixed(2);
+});
+
+// Presets
+function setAngle(a) {
+  theta = a;
+  angleSlider.value = a;
+  angleVal.textContent = a + '°';
+  animating = false;
+  updatePresetButtons();
+}
+
+function updatePresetButtons() {
+  document.getElementById('btn-parallel').classList.toggle('active', theta === 0);
+  document.getElementById('btn-45').classList.toggle('active', theta === 45);
+  document.getElementById('btn-orthogonal').classList.toggle('active', theta === 90);
+  document.getElementById('btn-anti').classList.toggle('active', theta === 180);
+  document.getElementById('btn-animate').classList.toggle('active', animating);
+  document.getElementById('btn-animate').textContent = animating ? '⏸ Stop Animation' : '▶ Animate — Breathe Through 360°';
+}
+
+document.getElementById('btn-parallel').addEventListener('click', () => setAngle(0));
+document.getElementById('btn-45').addEventListener('click', () => setAngle(45));
+document.getElementById('btn-orthogonal').addEventListener('click', () => setAngle(90));
+document.getElementById('btn-anti').addEventListener('click', () => setAngle(180));
+document.getElementById('btn-animate').addEventListener('click', () => {
+  animating = !animating;
+  updatePresetButtons();
+});
+
+updatePresetButtons();
+</script>
+
+</body>
+</html>
