@@ -41,11 +41,11 @@ this monograph reconstructs classical and relativistic mechanics from first prin
 
 | Edition | Format & Specs | Status / Link |
 | :--- | :--- | :--- |
-| **Free Sample Excerpt** | Full-Color PDF (`7" × 10"`, **41 pp**, `577 KB`, Preface + Ch. 1–2) | [Read / Download Free Sample](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf) |
+| **Free Sample Excerpt** | Full-Color PDF (`7" × 10"`, **42 pp**, `582 KB`, Preface + Ch. 1–2 + *About the Author*) | [Read / Download Free Sample](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf) |
 | **Amazon KDP B&W Paperback** | `7" × 10"`, 244 pp, high-contrast monochrome figures & plates | `[Coming Soon — Amazon KDP]` |
 | **Amazon KDP Premium Color Hardcover** | `7" × 10"`, 244 pp, full-color double-sided interior | `[Coming Soon — Amazon KDP]` |
-| **Leanpub Full-Color Digital PDF** | `7" × 10"`, 232 pp, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | `[Coming Soon — Leanpub]` |
-| **Kindle Print Replica eBook** | Full-color fixed-layout `.kpf` for Fire tablets & Kindle Apps *(note: KDP Store Print Replica does not download to E-Ink Kindles)* | `[Coming Soon — Amazon Kindle]` |
+| **Leanpub Full-Color Digital PDF** | `7" × 10"`, 233 pp, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | `[Coming Soon — Leanpub]` |
+| **Kindle Print Replica eBook** | `7" × 10"`, 235 pp, full-color fixed-layout `.kpf` for Fire tablets & Kindle Apps *(note: KDP Store Print Replica does not download to E-Ink Kindles)* | `[Coming Soon — Amazon Kindle]` |
 
 ---
 
@@ -127,6 +127,19 @@ sage -python verification/verify_ga_mechanics.py
 - **Part IV — Conceptual Panorama, Glossary, and Verification**
   - **Chapter 10:** Classical Mechanics and Geometric Algebra: Concept Panorama, Technical Glossary, and Reading Guide
   - **Appendix (Chapter 11):** Machine-Verified Symbolic Reports and Selected Exercise Solutions (76 Exercises)
+
+---
+
+## About the Author
+
+**Zhihua Liang, Ph.D.** is a physicist and scientific AI researcher working at the intersection of theoretical physics, scientific computing, geometric deep learning, and formal machine verification. He earned his B.Sc. in Applied Physics from Tsinghua University and his Ph.D. in Physics from Southern Methodist University, where he conducted research with CERN's ATLAS collaboration on Higgs boson searches and co-developed **MEKS** (*Computer Physics Communications*), an NLO QCD jet cross-section code cited in major global parton-distribution benchmarks (CT10, CT14, NNPDF3.0, and PDF4LHC).
+
+Over two decades across the United States and Europe, Dr. Liang has held research appointments at the University of Houston (X-ray phase-contrast and spectral CT), the University of Antwerp's imec-VisionLab (industrial 3D X-ray/CT imaging and AI, where he also served as Partner and Lead AI Engineer of the university spin-off DeltaRay BV and mentored two completed Ph.D. projects), and Italy's National Institute for Nuclear Physics (INFN, Cagliari) on CERN's LHCb experiment, where he developed a 50,000× faster neural sensor-response surrogate and C++ Boole integration pipeline for LHCb Upgrade II alongside deep-learning classifiers for rare *B*-meson decays. He has co-authored over 160 peer-reviewed journal papers across the ATLAS and LHCb collaborations as well as in computational physics and imaging. Supported by multi-year Google TPU Research Cloud grants (exceeding $2 million in equivalent on-demand compute), his recent research spans 8-billion-parameter geometric Transformers, quantum geometry, gauge gravity, and Lean 4 formal verification.
+
+- **ORCID:** [0000-0001-6027-6883](https://orcid.org/0000-0001-6027-6883)
+- **INSPIRE-HEP:** [1070885](https://inspirehep.net/authors/1070885)
+- **Google Scholar:** [Zhihua Liang](https://scholar.google.com/citations?user=euNshFkAAAAJ)
+- **GitHub:** [github.com/magicknight](https://github.com/magicknight)
 
 ---
 
