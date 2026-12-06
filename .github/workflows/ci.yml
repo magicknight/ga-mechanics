@@ -55,5 +55,5 @@ jobs:
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: verification/lean4
-          mathlib-cache: true
+          use-mathlib-cache: true
           test: false
