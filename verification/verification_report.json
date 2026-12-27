@@ -21,8 +21,9 @@
       "name": "2. 曲线活动标架/旋转双矢量、抛体直角中线与圆偏振振子",
       "status": "PASS",
       "details": {
+        "linear_drag_wedge_and_dissipation": "verified",
         "osculating_frame_and_3d_curvature_bivector": "verified",
-        "projectile_right_triangle_orthogonality_dot": 2.8421709430404007e-13,
+        "projectile_right_triangle_orthogonality_dot": 3.103204817858324e-13,
         "inclined_plane_max_range_m": 68.36195397090377,
         "inclined_plane_opt_err_m": 1.4210854715202004e-14,
         "planar_phasor_damped_oscillator_ode": "verified"
@@ -44,11 +45,18 @@
       "name": "4. 刚体惯量算子、重陀螺换位子与中轴翻转连续群保模积分",
       "status": "PASS",
       "details": {
+        "flip_interval_s": 3.9302084,
         "inertia_and_kinetic_energy_trace": "verified",
         "heavy_top_commutator_and_steady_quadratic": "verified",
+        "principal_moments": [
+          1.0,
+          4.0,
+          4.8
+        ],
+        "ex44_cm_transverse_inertia": 0.0002999999999999999,
         "intermediate_axis_flips_in_40s": 10,
-        "group_rotor_max_norm_err": 1.5765166949677223e-14,
-        "naive_matrix_explicit4_orth_err": 4.86603661955167e-07,
+        "group_rotor_max_norm_err": 1.0658141036401503e-14,
+        "naive_matrix_explicit4_orth_err": 4.98627473603426e-07,
         "ex44_heavy_top_wp_slow": 3.7671773074084585,
         "ex44_heavy_top_wp_fast": 150.19289447649177,
         "ex44_w_sleep": 66.40783086353596
@@ -59,9 +67,9 @@
       "status": "PASS",
       "details": {
         "hodograph_circle_radius": "k/|L| exact & DOP853 numerical",
-        "hodograph_numerical_max_err": 2.9463098627502404e-12,
+        "hodograph_numerical_max_err": 2.9480862195896407e-12,
         "inv_square_attractive_and_repulsive_scattering": "verified",
-        "gr_precession_weak_field_toy_rel_err": 0.004048255542916727,
+        "gr_precession_weak_field_toy_rel_err": 0.0040482555432936815,
         "mercury_gr_theory_arcsec_per_century": 42.98189870141114,
         "four_dim_spinor_regularization_and_orbital_time": "verified"
       }
@@ -70,6 +78,7 @@
       "name": "6. 分析力学：连续对称守恒律、Spin(3) 变分与辛相空间",
       "status": "PASS",
       "details": {
+        "lab_second_area_exact_k035_t10": 0.17364044699264,
         "symmetry_rotation_conservation_identity": "p.(r.B) = -<L B>_0 verified",
         "multivector_deriv_and_virtual_work": "d_B <BC>_0 = C & dW = -<N_b eta_b>_0 verified",
         "spin3_variational_stationary_action": "verified",
@@ -79,7 +88,7 @@
           0.1764,
           0.176399
         ],
-        "coupled_2dof_symplectic_scalar_err": 1.109667913112844e-13,
+        "coupled_2dof_symplectic_scalar_err": 1.1066147997951248e-13,
         "coupled_2dof_mode1_area": 0.000245,
         "coupled_2dof_mode2_transfer_area": 0.176155
       }
@@ -88,6 +97,7 @@
       "name": "7. 时空代数 (1,3)、运动波频移、单行电磁方程、F^2 与能动张量",
       "status": "PASS",
       "details": {
+        "nonuniform_vacuum_null_field": "verified",
         "sta_split_and_inverse": "verified",
         "relativistic_hyperbolic_accel_and_wave_shift": "verified",
         "em_4_pde_4potential_and_plane_wave": "g0 partial F == 4 PDEs, F=c(partial^A), & passive boost F' verified",
@@ -102,7 +112,7 @@
         "comoving_right_triangle_angle_B1_cos": -7.039172003545366e-16,
         "hyperbolic_angular_defect_rad": 0.5061427205321382,
         "hyperbolic_triangle_area_err": 9.992007221626409e-16,
-        "twistfree_transport_precession_and_half_factor": "verified"
+        "twistfree_transport_precession_and_half_factor": "1/(gamma+1) for g_s=2, transverse E; low-speed limit 1/2"
       }
     },
     {
@@ -137,10 +147,11 @@
         "dirac_hestenes_arbitrary_A_conservation": "verified",
         "dirac_hestenes_u1_gauge_and_charge_conjugation": "verified",
         "pga_right_complement_regressive_join_and_newton_euler": "verified",
-        "sleeping_top_effective_potential": "verified",
+        "sleeping_top_effective_potential": "critical gap and Taylor coefficients verified",
+        "adiabatic_chain_rule_and_kepler_average": "verified",
         "sleeping_top_fourth_derivative_3Mgl": "verified",
-        "rolling_sphere_turntable_radius_err": 8.881784197001252e-15,
-        "rolling_sphere_noslip_err": 4.163336342344337e-15,
+        "rolling_sphere_turntable_radius_err": 9.547918011776346e-15,
+        "rolling_sphere_noslip_err": 4.440892098500626e-15,
         "hamilton_jacobi_f1_and_kepler_action_angle": "verified",
         "relativistic_em_and_particle_action": "verified",
         "fluid_lamb_gromeka_and_helmholtz_vorticity": "verified",

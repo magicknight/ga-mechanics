@@ -3,7 +3,7 @@
 《几何代数力学全书：基于统一几何积的物理学重构与动力学解析》
 
 Run via:
-    /home/zhihua/work/theory-compute-forge/bin/tcf-python verification/verify_ga_mechanics.py
+    sage -python verification/verify_ga_mechanics.py
 """
 
 from __future__ import annotations
@@ -391,7 +391,21 @@ def check_frenet_projectile_and_oscillator() -> Dict[str, Any]:
     ode_res = ddr_osc + gam * dr_osc + w0_sq * r_osc
     assert_cl_zero(ode_res, "Planar phasor damped elliptical oscillator solves ODE identically")
 
+    # Exercise 3.8: compare the two grades separately, starting at the origin.
+    ax, ay, gx, gy, tau, drag = sp.symbols("ax ay gx gy tau drag", real=True)
+    initial, gravity = sp.Matrix([ax, ay]), sp.Matrix([gx, gy])
+    decay = sp.exp(-drag * tau)
+    ht = (1 - decay) / drag
+    vel = decay * initial + ht * gravity
+    pos = ht * initial + (tau - ht) * gravity / drag
+    assert (pos.diff(tau) - vel).applyfunc(sp.simplify).is_zero_matrix
+    assert sp.simplify(vel.row_join(initial).det() - gravity.row_join(pos).det()) == 0
+    work = vel.dot(vel) - initial.dot(initial) - 2 * gravity.dot(pos)
+    assert work.subs(tau, 0) == 0
+    assert sp.simplify(work.diff(tau) + 2 * drag * vel.dot(vel)) == 0
+
     return {
+        "linear_drag_wedge_and_dissipation": "verified",
         "osculating_frame_and_3d_curvature_bivector": "verified",
         "projectile_right_triangle_orthogonality_dot": float(np.dot(v0_opt, v_end)),
         "inclined_plane_max_range_m": R_max_analytic,
@@ -666,7 +680,11 @@ def check_rigid_body_and_dzhanibekov() -> Dict[str, Any]:
     assert diff_w3 == 0, "Conserved w3 heavy-top quadratic mismatch"
 
     # 4. Numerical comparison: Lie-group Rotor RK4 vs Naive 3x3 Matrix RK4 over 40 s Dzhanibekov
-    I_vals = np.array([1.0, 2.0, 3.5])
+    I_vals = np.array([1.0, 4.0, 4.8])
+    # The mass second moments must be nonnegative in every principal direction.
+    moments = I_vals.sum() / 2 - I_vals
+    assert np.all(moments >= 0) and np.all(I_vals > 0)
+    assert np.allclose(moments.sum() - moments, I_vals)
 
     def cl3_even_mul(a: np.ndarray, b: np.ndarray) -> np.ndarray:
         a0, a1, a2, a3 = a
@@ -733,12 +751,15 @@ def check_rigid_body_and_dzhanibekov() -> Dict[str, Any]:
         orth_err = float(np.linalg.norm(M_cur.T @ M_cur - np.eye(3)))
         max_mat_orth_err = max(max_mat_orth_err, orth_err)
 
-    assert flips >= 8
+    assert flips == 10
     assert max_rotor_norm_err < 1e-11
 
     # Example 4.4 heavy-top steady precession & sleeping threshold quantitative check
-    M_ex, g_ex, l_ex = 0.5, 9.8, 0.06
+    M_ex, g_ex, l_ex = 3.0, 9.8, 0.01
     Iperp_ex, Ipar_ex = 6.0e-4, 4.0e-4
+    Icm_ex = Iperp_ex - M_ex * l_ex**2
+    assert Icm_ex >= Ipar_ex / 2 > 0
+    assert math.isclose(Icm_ex, 3e-4)
     th0_ex = math.pi / 6.0
     w3_ex = 200.0
     Mgl_ex = M_ex * g_ex * l_ex
@@ -756,9 +777,19 @@ def check_rigid_body_and_dzhanibekov() -> Dict[str, Any]:
     assert abs(a_q * wp_fast_ex**2 + b_q * wp_fast_ex + Mgl_ex) < 1e-12
     assert abs(wp_slow_ex - 3.7671773074084585) < 1e-10 and abs(wp_fast_ex - 150.19289447649177) < 1e-10
 
+    # Independent event detection for Exercise 4.7, without the lab's hysteresis.
+    events = solve_ivp(lambda t, w: euler_omega_dot(w), (0.0, 40.0), [0.08, 4.0, 0.05],
+                       events=lambda t, w: w[1], method="DOP853", rtol=1e-11, atol=1e-13)
+    crossings = events.t_events[0]
+    assert events.success and len(crossings) == flips == 10
+    assert np.allclose(np.diff(crossings), 3.93020837, rtol=0, atol=1e-7)
+
     return {
+        "flip_interval_s": round(float(np.mean(np.diff(crossings))), 7),
         "inertia_and_kinetic_energy_trace": "verified",
         "heavy_top_commutator_and_steady_quadratic": "verified",
+        "principal_moments": I_vals.tolist(),
+        "ex44_cm_transverse_inertia": Icm_ex,
         "intermediate_axis_flips_in_40s": flips,
         "group_rotor_max_norm_err": max_rotor_norm_err,
         "naive_matrix_explicit4_orth_err": max_mat_orth_err,
@@ -1211,7 +1242,20 @@ def check_analytical_mechanics() -> Dict[str, Any]:
     assert symp_scalar_err < 1e-8, f"2-DOF scalar symplectic contraction drift: {symp_scalar_err}"
     assert abs(A2_t) > 0.25 * A0_2dof, f"Expected significant mode-2 area transfer, got A2={A2_t}"
 
+    # Exercise 6.5: compare the ODE with the normal modes; the lab uses another kappa.
+    def exact_second_area(coupling, time):
+        wp, wm = math.sqrt(1 + coupling), math.sqrt(1 - coupling)
+        d = 0.5 * (wp / wm + wm / wp)
+        overlap = (math.cos(wp*time) * math.cos(wm*time)
+                   + d * math.sin(wp*time) * math.sin(wm*time))
+        return A0_2dof * (1 - overlap) / 2
+
+    assert abs(exact_second_area(kappa_c, 4.5) - A2_t) < 1e-11
+    assert abs(exact_second_area(0, 10)) < 1e-15
+    assert abs(exact_second_area(0.35, 10) - 0.17364044699264) < 1e-13
+
     return {
+        "lab_second_area_exact_k035_t10": round(float(exact_second_area(0.35, 10)), 14),
         "symmetry_rotation_conservation_identity": "p.(r.B) = -<L B>_0 verified",
         "multivector_deriv_and_virtual_work": "d_B <BC>_0 = C & dW = -<N_b eta_b>_0 verified",
         "spin3_variational_stationary_action": "verified",
@@ -1423,7 +1467,17 @@ def check_sta_maxwell_and_doppler() -> Dict[str, Any]:
     )
     assert_cl_zero(Fp_boost - Fp_expected, "Passive boost F' = B~ F B")
 
+    # Exercise 7.1: a transverse, nonuniform null field in vacuum (cB in field units).
+    xx, yy, zz = sp.symbols("xx yy zz")
+    e_null, cb_null = sp.Matrix([xx, -yy, 0]), sp.Matrix([yy, xx, 0])
+    for field in (e_null, cb_null):
+        jac = field.jacobian([xx, yy, zz])
+        assert jac.trace() == 0 and jac == jac.T
+    assert e_null.dot(cb_null) == 0 and e_null.dot(e_null) == cb_null.dot(cb_null)
+    assert e_null.cross(cb_null) == sp.Matrix([0, 0, xx**2 + yy**2])
+
     return {
+        "nonuniform_vacuum_null_field": "verified",
         "sta_split_and_inverse": "verified",
         "relativistic_hyperbolic_accel_and_wave_shift": "verified",
         "em_4_pde_4potential_and_plane_wave": "g0 partial F == 4 PDEs, F=c(partial^A), & passive boost F' verified",
@@ -1433,7 +1487,7 @@ def check_sta_maxwell_and_doppler() -> Dict[str, Any]:
 
 
 # ==============================================================================
-# Suite 8: Fermi-Walker Transport, Comoving B1*B2 Right Hyperbolic Triangle, Thomas + Larmor = 1/2
+# Suite 8: Fermi-Walker Transport, Comoving B1*B2 Right Hyperbolic Triangle, Thomas + Larmor: low-speed half factor
 # ==============================================================================
 def check_fermi_walker_and_thomas_precession() -> Dict[str, Any]:
     Cl13, (g0, g1, g2, g3) = make_cl13()
@@ -1511,7 +1565,7 @@ def check_fermi_walker_and_thomas_precession() -> Dict[str, Any]:
     # Compare g1*g2 coefficient with -(sinh(eta_f) * E2_val) * (I4 * s3) = +sinh(eta_f)*E2_val * (g1*g2)
     # Recall v^E = beta * E2 * s1*s2 = -beta * E2 * g1*g2, so -gamma*(v^E) = +sinh(eta)*E2*(g1*g2)!
     assert_cl_zero(F_rest - (cosh(eta_f) * E2_val * s2 + sinh(eta_f) * E2_val * g1 * g2))
-    # Executable Thomas + Larmor = 1/2 cancellation check:
+    # Executable Thomas + Larmor: low-speed half factor cancellation check:
     # From boosted F_rest: spatial magnetic bivector I4 B' = (F_rest + g0 F_rest g0)/2.
     # For circular motion q E = m gamma a (E2 = m gamma beta w / q), sinh(eta_f) = gamma * beta, g_s = 2:
     # Lab-time Larmor rate Om_L_t = -(g_s q / (2 m gamma)) * (I4 B') = -gamma * beta^2 * w * (g1*g2) = +gamma (v^a),
@@ -1527,14 +1581,17 @@ def check_fermi_walker_and_thomas_precession() -> Dict[str, Any]:
     tot_diff = (scalar_part(Om_total_t * (-g1 * g2)) - scalar_part(expected_Om_total_t * (-g1 * g2))).simplify_full()
     assert _is_expr_zero(tot_diff), f"Exact BMT Thomas+Larmor sum mismatch: {tot_diff}"
     # Verify non-relativistic Thomas 1/2 ratio: lim_{beta->0} (Om_total_t / Om_L_t) == 1/2
-    ratio_12 = (scalar_part(Om_total_t * (-g1 * g2)) / scalar_part(Om_L_t * (-g1 * g2))).subs({beta: 0}).simplify_full()
+    rate_ratio = (scalar_part(Om_total_t * (-g1 * g2)) / scalar_part(Om_L_t * (-g1 * g2))).simplify_full()
+    assert _is_expr_zero((rate_ratio - 1 / (gam + 1)).simplify_full())
+    assert _is_expr_zero(rate_ratio.subs({beta: sqrt(SR(3)) / 2}).simplify_full() - SR(1) / 3)
+    ratio_12 = rate_ratio.subs({beta: 0}).simplify_full()
     assert _is_expr_zero(ratio_12 - SR(1) / 2), f"Non-rel Thomas 1/2 ratio mismatch: {ratio_12}"
 
     return {
         "comoving_right_triangle_angle_B1_cos": float(cos_B1),
         "hyperbolic_angular_defect_rad": theta_W_exact,
         "hyperbolic_triangle_area_err": tri_defect_err,
-        "twistfree_transport_precession_and_half_factor": "verified",
+        "twistfree_transport_precession_and_half_factor": "1/(gamma+1) for g_s=2, transverse E; low-speed limit 1/2",
     }
 
 
@@ -2256,6 +2313,11 @@ def check_gtg_dirac_and_p2_mechanics() -> Dict[str, Any]:
         V_sleep_dddd.subs(w3_s, 2 * sp.sqrt(I_perp_s * M_t * g_t * l_t) / I_par_s)
     )
     assert sp.simplify(V_sleep_dddd_crit - 3 * M_t * g_t * l_t) == 0
+    critical = 2 * sp.sqrt(I_perp_s * M_t * g_t * l_t) / I_par_s
+    height = M_t * g_t * l_t
+    gap = V_sleep.subs(w3_s, critical) - height
+    assert sp.factor(gap - height * (1 - sp.cos(th_s))**2 / (1 + sp.cos(th_s))) == 0
+
 
     # ------------------------------------------------------------------
     # 6. Non-holonomic rolling sphere on rotating turntable (SymPy + DOP853)
@@ -2353,6 +2415,17 @@ def check_gtg_dirac_and_p2_mechanics() -> Dict[str, Any]:
     assert sp.simplify(pb_q_p - 1) == 0, "F1 canonical Poisson bracket {q,p}_{Q,P} != 1"
     K_ho = sp.simplify(p_of_QP**2 / (2 * m_aa) + sp.Rational(1, 2) * m_aa * w_aa**2 * q_of_QP**2)
     assert sp.simplify(K_ho - w_aa * P_f1) == 0, "F1 transformed Hamiltonian K != w P"
+
+    # At fixed angle the periodic part of W has no frequency dependence for this
+    # oscillator. The entire correction comes from the change of q at fixed Q,P.
+    G1 = sp.diff(F1_ho, w_aa).subs(q_f1, q_of_QP)
+    G2 = -p_of_QP * sp.diff(q_of_QP, w_aa)
+    assert sp.trigsimp(G1 - G2) == 0
+    assert sp.trigsimp(G2 - P_f1 * sp.sin(2 * Q_f1) / (2 * w_aa)) == 0
+    ecc, anomaly = sp.symbols("ecc anomaly", real=True)
+    weight = 1 - ecc * sp.cos(anomaly)
+    cos_true = (sp.cos(anomaly) - ecc) / weight
+    assert sp.integrate(sp.cancel((ecc + cos_true) * weight), (anomaly, 0, 2*sp.pi)) == 0
 
     # 7d. 2D Kepler action-angle degeneracy: H(Ir, Ith) = -m k^2 / (2 (Ir + Ith)^2) => omega_r == omega_theta
     k_kep, Ir_sym, Ith_sym = sp.symbols("k_kep Ir_sym Ith_sym", positive=True, real=True)
@@ -2579,7 +2652,8 @@ def check_gtg_dirac_and_p2_mechanics() -> Dict[str, Any]:
         "dirac_hestenes_arbitrary_A_conservation": "verified",
         "dirac_hestenes_u1_gauge_and_charge_conjugation": "verified",
         "pga_right_complement_regressive_join_and_newton_euler": "verified",
-        "sleeping_top_effective_potential": "verified",
+        "sleeping_top_effective_potential": "critical gap and Taylor coefficients verified",
+        "adiabatic_chain_rule_and_kepler_average": "verified",
         "sleeping_top_fourth_derivative_3Mgl": "verified",
         "rolling_sphere_turntable_radius_err": rad_err,
         "rolling_sphere_noslip_err": max(noslip_x_err, noslip_y_err),

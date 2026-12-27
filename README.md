@@ -1,6 +1,6 @@
 # Geometric Algebra for Classical and Relativistic Mechanics
 
-**A Coordinate-Free, Machine-Verified Reconstruction from $\mathcal{G}_3$ to Spacetime and Projective Geometry**  
+**Rotors, Orbits, and Spacetime with Eight NumPy Labs**
 **By Zhihua Liang**
 
 [![CI](https://github.com/magicknight/ga-mechanics/actions/workflows/ci.yml/badge.svg)](https://github.com/magicknight/ga-mechanics/actions/workflows/ci.yml)
@@ -20,20 +20,18 @@
 
 ---
 
-## Why This Book?
+## An ellipse and a circle
 
-Why must physics students learn one algebra for 3D vectors ($\times$), a second for rigid-body orientations (matrices / quaternions), a third for Lorentz boosts ($4\times 4$ tensors), and a fourth for quantum spinors? Based on Clifford's unified geometric product
+A planet follows an ellipse. Why does the tip of its velocity vector trace a circle? Start with three velocities, predict the center, and test your prediction with NumPy. In Chapter 5 you will derive the circle from angular momentum and use it to plan a spacecraft transfer.
 
-$$ab = a \cdot b + a \wedge b,$$
+For a first calculation, run `python labs/orbit_preview.py`. Change the eccentricity to zero and run it again. Which of the three numbers stay equal? The eight chapter labs start in Chapter 2.
 
-this monograph reconstructs classical and relativistic mechanics from first principles without coordinate crutches ("Coordinate Virus"), while pairing every chapter with runnable computational experiments and machine-checked symbolic/formal verification:
-
-- **4 Parts (Preface, 10 Chapters & Appendix A), 76 Solved Exercises** (22 full step-by-step derivations + 54 guided hints/answers) & a 148-entry Subject Index
+- **4 parts, 10 chapters and Appendix A.** The 76 exercises include 22 worked solutions and 54 sets of hints and answers.
 - **14 Interactive WebGL / HTML5 Canvas Simulations** directly runnable in browser (`docs/demos/` via GitHub Pages)
 - **8 Pure-NumPy Computation Labs** with zero external Clifford libraries (`labs/*.py` and `labs/notebooks/*.ipynb`)
 - **11 End-to-End Symbolic & Numerical Verification Suites** in SageMath 10.10 / SymPy / SciPy (`verification/verify_ga_mechanics.py`, 11/11 PASS)
 - **Lean 4 + Mathlib Formal Proof Certificates** over abstract `CliffordAlgebra Q` (`verification/lean4/GeometricRotorNorm.lean`)
-- **100% Deterministic Imagery:** All cover and part-opener plates are procedurally ray-traced in Blender 5.2 LTS Cycles, and all 13 quantitative figures are generated deterministically via Matplotlib/SciPy (0% AI-generated images).
+- **Illustrations.** Blender plates and 32 individual plots accompany the opening orbit diagram.
 
 ---
 
@@ -41,11 +39,11 @@ this monograph reconstructs classical and relativistic mechanics from first prin
 
 | Edition | Format & Specs | Status / Link |
 | :--- | :--- | :--- |
-| **Free Sample Excerpt** | Full-Color PDF (`7" × 10"`, **39 pp**, `569 KB`, Preface + Ch. 1–2 + *About the Author*) | [Read / Download Free Sample](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf) |
-| **Amazon KDP B&W Paperback** | `7" × 10"`, **232 pp**, strict `#000000` monochrome figures & plates (`ISBN: 9798149243808`) | `[Coming Soon — Amazon KDP]` |
-| **Amazon KDP Premium Color Hardcover** | `7" × 10"`, **232 pp**, full-color double-sided interior | `[Coming Soon — Amazon KDP]` |
-| **Leanpub Full-Color Digital PDF** | `7" × 10"`, **223 pp**, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | `[Coming Soon — Leanpub]` |
-| **Kindle Print Replica eBook** | `7" × 10"`, **223 pp**, full-color fixed-layout `.kpf` for Fire tablets & Kindle Apps *(note: KDP Store Print Replica does not download to E-Ink Kindles)* | `[Coming Soon — Amazon Kindle]` |
+| **Free Sample Excerpt** | Full-Color PDF (`7" × 10"`, Preface + Ch. 1–2 + *About the Author*) | [Read / Download Free Sample](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf) |
+| **Amazon KDP B&W Paperback** | `7" × 10"`, grayscale figures and plates (`ISBN: 9798149243808`) | `[Planned for Amazon KDP]` |
+| **Amazon KDP Premium Color Hardcover** | `7" × 10"`, full-color double-sided interior | `[Planned for Amazon KDP]` |
+| **Leanpub Full-Color Digital PDF** | `7" × 10"`, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | `[Planned for Leanpub]` |
+| **Kindle Print Replica** | Fixed-layout color edition for compatible tablets and apps | Planned |
 
 ---
 
@@ -84,12 +82,13 @@ ga-mechanics/
 
 ## Quickstart
 
-### 1. Run All 8 Pure-NumPy Labs (Zero Clifford Dependencies)
+### 1. Run All 8 Pure-NumPy Labs (Python and NumPy)
 
 ```bash
 git clone https://github.com/magicknight/ga-mechanics.git
 cd ga-mechanics
 pip install -r labs/requirements.txt
+python labs/orbit_preview.py
 python labs/run_all_labs.py
 ```
 
@@ -101,7 +100,7 @@ lake exe cache get
 lake build
 ```
 
-### 3. Run the 11-Suite Symbolic Verification (Requires SageMath 10.10+, SymPy, SciPy, NumPy)
+### 3. Run the 11 symbolic and numerical suites (Requires SageMath 10.10+, SymPy, SciPy, NumPy)
 
 ```bash
 sage -python verification/verify_ga_mechanics.py
@@ -111,9 +110,9 @@ sage -python verification/verify_ga_mechanics.py
 
 ## Complete Syllabus (4 Parts: Preface, Chapters 1–10 & Appendix A)
 
-- **Preface:** Toward a Unified Vision of Physics and Geometry
+- **Preface:** An ellipse and a circle
 - **Part I — Algebraic Foundations and Particle Mechanics**
-  - **Chapter 1:** The Mathematical Crisis of Classical Mechanics and the Evolution of Spatial Algebra
+  - **Chapter 1:** Vectors, Planes, and Rotations
   - **Chapter 2:** Core Axioms of Geometric Algebra and Physical Pictures of Multivectors
   - **Chapter 3:** Particle Dynamics and Coordinate-Free Geometric Solutions in Kinematics
 - **Part II — Rotors, Central Forces, and Analytical Mechanics**
@@ -126,7 +125,7 @@ sage -python verification/verify_ga_mechanics.py
   - **Chapter 9:** Projective Geometric Algebra and Modern Frontiers in Physics
 - **Part IV — Conceptual Panorama, Glossary, and Verification**
   - **Chapter 10:** Classical Mechanics and Geometric Algebra: Concept Panorama, Technical Glossary, and Reading Guide
-  - **Appendix A:** Machine-Verified Symbolic Reports and Selected Exercise Solutions (76 Exercises)
+  - **Appendix A:** Test Reports, Selected Proofs, Answers and Hints (76 Exercises)
 
 ---
 
@@ -147,7 +146,7 @@ Over two decades across the United States and Europe, he has held research appoi
 
 ```bibtex
 @book{liang2026gamechanics,
-  title     = {Geometric Algebra for Classical and Relativistic Mechanics: A Coordinate-Free, Machine-Verified Reconstruction from $\mathcal{G}_3$ to Spacetime and Projective Geometry},
+  title     = {Geometric Algebra for Classical and Relativistic Mechanics: Rotors, Orbits, and Spacetime with Eight NumPy Labs},
   author    = {Liang, Zhihua},
   year      = {2026},
   note      = {Companion code, interactive simulations, and formal proofs at \url{https://github.com/magicknight/ga-mechanics}}

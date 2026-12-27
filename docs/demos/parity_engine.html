@@ -264,7 +264,7 @@
 
 <header>
   <h1>§2.3 The Parity Engine — Pseudovector vs. Bivector</h1>
-  <p>Interactive visualization · Drag sliders to move vectors · Toggle the pseudovector hack</p>
+  <p>Interactive visualization · Drag sliders to move vectors · Compare axial and polar vectors</p>
 </header>
 
 <div class="main">
@@ -274,7 +274,7 @@
     <div class="card">
       <h3>Controls</h3>
       <button class="btn btn-primary" id="btn-invert">⚡ Apply Parity Inversion P</button>
-      <button class="btn btn-danger" id="btn-hack">🩹 Apply −1 Hack to Right-Side Arrow</button>
+      <button class="btn btn-danger" id="btn-compare">Show polar reference on right</button>
       <button class="btn btn-secondary" id="btn-auto">▶ Auto-Rotate r</button>
       <button class="btn btn-secondary" id="btn-reset">Reset All</button>
     </div>
@@ -330,11 +330,11 @@
     <div class="card">
       <h3>Explanation</h3>
       <div class="status-box status-info" id="status">
-        <b>The Parity Engine:</b><br><br>
+        <b>The Parity Engine</b><br><br>
         Click <b>Apply Parity Inversion P</b> to flip all spatial coordinates through the origin.<br><br>
-        The <span style="color:#60a5fa">blue bivector</span> survives parity correctly (even parity: $(-1)^2 = +1$).<br><br>
-        The <span style="color:#ef4444">red cross-product arrow</span> also stays unchanged—but arrows are <em>supposed</em> to flip! This is the pseudovector paradox.<br><br>
-        Click the <b>−1 hack</b> to manually force the arrow to flip, exposing the unphysical bookkeeping required by traditional vector calculus.
+        The <span style="color:#60a5fa">blue bivector</span> survives parity correctly (even parity: (−1)² = +1).<br><br>
+        The <span style="color:#ef4444">red cross-product arrow</span> is axial. It also stays unchanged.<br><br>
+        After inversion, toggle the polar reference to see how a polar vector would transform.
       </div>
     </div>
   </div>
@@ -349,7 +349,7 @@
       &nbsp;→ bivector with <span style="color:#22c55e">even parity</span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <span style="color:#ef4444">r × p</span>
-      &nbsp;→ pseudovector "arrow" with <span style="color:#fbbf24">broken parity</span>
+      &nbsp;→ axial vector with <span style="color:#22c55e">even parity</span>
     </div>
   </div>
 </div>
@@ -403,7 +403,7 @@ let rPhi = 10 * Math.PI / 180;
 let pTheta = 120 * Math.PI / 180;
 let pPhi = 35 * Math.PI / 180;
 let inverted = false;
-let hackEnabled = false;
+let polarReference = false;
 let autoRotate = false;
 const clock = new THREE.Clock();
 
@@ -603,7 +603,7 @@ function updateScene() {
     const rInv = r.clone().negate();
     const pInv = p.clone().negate();
     // Bivector: rInv ^ pInv = r ^ p (even parity, does NOT flip — correct!)
-    // Cross product (legacy): rInv × pInv = r × p (does NOT flip — WRONG for an arrow!)
+    // Axial vector: rInv × pInv = r × p.
     const crossInv = new THREE.Vector3().crossVectors(rInv, pInv);
     const crossInvLen = crossInv.length();
 
@@ -618,53 +618,29 @@ function updateScene() {
     // Cross product on right side
     if (crossInvLen > 0.01) {
       let crossDir = crossInv.clone();
-      if (hackEnabled) {
-        crossDir.negate();  // The manual -1 hack
+      if (polarReference) {
+        crossDir.negate();  // Polar comparison only.
       }
       const arrCross_R = makeArrow(crossDir, origin, crossInvLen,
-        hackEnabled ? 0x22c55e : 0xef4444, 0.3, 0.15);
+        polarReference ? 0xc084fc : 0xef4444, 0.3, 0.15);
       if (arrCross_R) { rightGroup.add(arrCross_R); rightObjects.push(arrCross_R); }
     }
 
-    // Update verdict
-    if (!hackEnabled) {
-      document.getElementById('verdict').innerHTML =
-        '<span style="color:#60a5fa">Bivector</span>: plane survives ✓ ' +
-        '&nbsp;&nbsp;|&nbsp;&nbsp;' +
-        '<span style="color:#ef4444">Pseudovector</span>: arrow did NOT flip! ✗ ' +
-        '<span style="color:#fbbf24">← the paradox</span>';
-      document.getElementById('status').className = 'status-box status-warn';
-      document.getElementById('status').innerHTML =
-        '<b>⚠ Pseudovector Paradox Detected!</b><br><br>' +
-        'Look at the two <span style="color:#ef4444">red arrows</span>. ' +
-        'Both position and momentum vectors correctly flipped in the right universe. ' +
-        'But the cross-product arrow still points in the <em>exact same direction</em>!<br><br>' +
-        'A true 1D arrow <em>must</em> flip under parity. This one doesn\'t. It\'s a <b>fake arrow</b> — a pseudovector.<br><br>' +
-        'Meanwhile, the <span style="color:#60a5fa">blue bivector planes</span> on both sides are ' +
-        '<em>identical</em>, which is correct: a 2D plane has even parity ((-1)² = +1).<br><br>' +
-        'Click <b>🩹 Apply −1 Hack</b> to see the ugly bookkeeping patch.';
-    } else {
-      document.getElementById('verdict').innerHTML =
-        '<span style="color:#60a5fa">Bivector</span>: naturally correct ✓ ' +
-        '&nbsp;&nbsp;|&nbsp;&nbsp;' +
-        '<span style="color:#22c55e">Pseudovector</span>: manually hacked with −1 ' +
-        '<span style="color:#fbbf24">← ad-hoc fix</span>';
-      document.getElementById('status').className = 'status-box status-epiphany';
-      document.getElementById('status').innerHTML =
-        '<b>🩹 The Hack is Applied</b><br><br>' +
-        'The right-side arrow is now <span style="color:#22c55e">green</span> and flipped. ' +
-        'But this required a manual <code>if (inverted) { L = -L }</code> rule — ' +
-        'the textbook "multiply all pseudovectors by −1 under reflection."<br><br>' +
-        'Compare: the <span style="color:#60a5fa">bivector</span> required <em>zero</em> intervention. ' +
-        'Its algebra automatically produces the correct transformation. <b>No hack needed.</b><br><br>' +
-        '<b>Conclusion:</b> The cross product forces you to babysit the algebra. The wedge product doesn\'t.';
-    }
+    const message = polarReference
+      ? 'Purple reference: polar arrows reverse under inversion'
+      : 'Both the axial vector and the bivector keep their orientation';
+    document.getElementById('verdict').textContent = message;
+    const status = document.getElementById('status');
+    status.className = 'status-box status-info';
+    status.innerHTML = polarReference
+      ? '<b>Polar comparison</b><br><br>The purple arrow shows what inversion does to a polar vector initially parallel to the red normal. Angular momentum still points along the red normal on the left. Restore the axial vector to compare.'
+      : '<b>Inversion P = −I</b><br><br>Both factors reverse. Thus (−r) ∧ (−p) = r ∧ p and (−r) × (−p) = r × p. For the axial vector L, det(P) P L = L. If r and p are parallel, both products vanish.';
   }
 }
 
 // ─── UI wiring ───
 const btnInvert = document.getElementById('btn-invert');
-const btnHack = document.getElementById('btn-hack');
+const btnCompare = document.getElementById('btn-compare');
 const btnAutoEl = document.getElementById('btn-auto');
 const btnReset = document.getElementById('btn-reset');
 
@@ -713,27 +689,27 @@ btnInvert.addEventListener('click', () => {
   inverted = !inverted;
   btnInvert.textContent = inverted ? '⚡ Remove Parity Inversion' : '⚡ Apply Parity Inversion P';
   if (!inverted) {
-    hackEnabled = false;
-    btnHack.classList.remove('active');
-    btnHack.textContent = '🩹 Apply −1 Hack to Right-Side Arrow';
+    polarReference = false;
+    btnCompare.classList.remove('active');
+    btnCompare.textContent = 'Show polar reference on right';
     document.getElementById('status').className = 'status-box status-info';
     document.getElementById('status').innerHTML =
-      '<b>The Parity Engine:</b><br><br>' +
+      '<b>The Parity Engine</b><br><br>' +
       'Click <b>Apply Parity Inversion P</b> to flip all spatial coordinates through the origin.<br><br>' +
       'The <span style="color:#60a5fa">blue bivector</span> survives parity correctly (even parity: (-1)² = +1).<br><br>' +
-      'The <span style="color:#ef4444">red cross-product arrow</span> also stays unchanged—but arrows are <em>supposed</em> to flip! This is the pseudovector paradox.<br><br>' +
-      'Click the <b>−1 hack</b> to manually force the arrow to flip, exposing the unphysical bookkeeping required by traditional vector calculus.';
+      'The <span style="color:#ef4444">red cross-product arrow</span> is axial. It also stays unchanged.<br><br>' +
+      'After inversion, toggle the polar reference to see how a polar vector would transform.';
   }
   updateCamera();
 });
 
-btnHack.addEventListener('click', () => {
+btnCompare.addEventListener('click', () => {
   if (!inverted) return;
-  hackEnabled = !hackEnabled;
-  btnHack.classList.toggle('active', hackEnabled);
-  btnHack.textContent = hackEnabled
-    ? '✅ −1 Hack Applied (click to remove)'
-    : '🩹 Apply −1 Hack to Right-Side Arrow';
+  polarReference = !polarReference;
+  btnCompare.classList.toggle('active', polarReference);
+  btnCompare.textContent = polarReference
+    ? 'Restore axial vector'
+    : 'Show polar reference on right';
 });
 
 btnAutoEl.addEventListener('click', () => {
@@ -747,19 +723,19 @@ btnReset.addEventListener('click', () => {
   pTheta = 120 * Math.PI / 180;
   pPhi = 35 * Math.PI / 180;
   inverted = false;
-  hackEnabled = false;
+  polarReference = false;
   autoRotate = false;
   btnInvert.textContent = '⚡ Apply Parity Inversion P';
-  btnHack.classList.remove('active');
-  btnHack.textContent = '🩹 Apply −1 Hack to Right-Side Arrow';
+  btnCompare.classList.remove('active');
+  btnCompare.textContent = 'Show polar reference on right';
   btnAutoEl.textContent = '▶ Auto-Rotate r';
   document.getElementById('status').className = 'status-box status-info';
   document.getElementById('status').innerHTML =
-    '<b>The Parity Engine:</b><br><br>' +
+    '<b>The Parity Engine</b><br><br>' +
     'Click <b>Apply Parity Inversion P</b> to flip all spatial coordinates through the origin.<br><br>' +
     'The <span style="color:#60a5fa">blue bivector</span> survives parity correctly (even parity: (-1)² = +1).<br><br>' +
-    'The <span style="color:#ef4444">red cross-product arrow</span> also stays unchanged—but arrows are <em>supposed</em> to flip! This is the pseudovector paradox.<br><br>' +
-    'Click the <b>−1 hack</b> to manually force the arrow to flip, exposing the unphysical bookkeeping required by traditional vector calculus.';
+    'The <span style="color:#ef4444">red cross-product arrow</span> is axial. It also stays unchanged.<br><br>' +
+    'After inversion, toggle the polar reference to see how a polar vector would transform.';
   updateCamera();
   syncSliders();
 });

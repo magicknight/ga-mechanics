@@ -397,23 +397,22 @@
         <div>
           <div class="eyebrow">Modern Geometric Algebra &amp; Theoretical Physics</div>
           <h1>Geometric Algebra for Classical and Relativistic Mechanics</h1>
-          <div class="subtitle">A Coordinate-Free, Machine-Verified Reconstruction from &#x1D4A2;&#x2083; to Spacetime and Projective Geometry</div>
-          <div class="byline">By <strong>Zhihua Liang, Ph.D.</strong> &middot; Physicist &amp; Scientific AI Researcher &middot; Open-Verification Monograph</div>
-          <p class="lead">
-            Why learn one algebra for 3D vectors, a second for quaternions and rigid bodies, a third for Maxwell &amp; Lorentz transformations, and a fourth for spinors? Built on Clifford's unified geometric product <em>ab = a &middot; b + a &wedge; b</em>, this volume reconstructs classical and relativistic mechanics without coordinate crutches &mdash; backed by deterministic Blender artwork, interactive WebGL simulations, pure-NumPy labs, SageMath/SymPy/SciPy test suites, and Lean 4 formal proofs.
-          </p>
+          <div class="subtitle">Rotors, Orbits, and Spacetime with Eight NumPy Labs</div>
+          <div class="byline">By <strong>Zhihua Liang, Ph.D.</strong> &middot; Physicist &amp; Scientific AI Researcher</div>
+          <p class="lead">A planet follows an ellipse. Why does the tip of its velocity vector trace a circle? Start with three velocities, predict the center, and test your prediction with NumPy. In Chapter 5 you will derive the circle from angular momentum and use it to plan a spacecraft transfer.</p>
           <div class="pill-row">
             <span class="pill gold">4 Parts &middot; 10 Chapters &amp; Appendix A</span>
             <span class="pill">14 Interactive Demos</span>
             <span class="pill">8 Pure-NumPy Labs</span>
             <span class="pill">SageMath 11/11 PASS</span>
             <span class="pill">Lean 4 Mathlib Certificates</span>
-            <span class="pill gold">0% AI-Generated Imagery</span>
+            <span class="pill gold">22 worked solutions</span>
           </div>
           <div class="cta-row">
-            <a class="btn btn-primary" href="./sample/GA_Mechanics_Sample_Color_7x10.pdf" target="_blank" rel="noopener">Download Free Sample PDF (Preface &amp; Ch. 1&ndash;2)</a>
-            <a class="btn" href="#demos">Explore 14 Live Demos</a>
+            <a class="btn btn-primary" href="./sample/GA_Mechanics_Sample_Color_7x10.pdf" target="_blank" rel="noopener">Read the Sample (Preface &amp; Ch. 1&ndash;2)</a>
+            <a class="btn" href="#demos">Explore 14 Demos</a>
             <a class="btn" href="https://github.com/magicknight/ga-mechanics" target="_blank" rel="noopener">Browse Code &amp; Proofs</a>
+            <a class="btn" href="https://github.com/magicknight/ga-mechanics/blob/main/labs/orbit_preview.py">Get the orbit calculation</a>
           </div>
         </div>
         <div class="cover-card">
@@ -427,7 +426,7 @@
       <div class="container">
         <div class="sec-head">
           <h2>14 Interactive Geometric Algebra Simulations</h2>
-          <p>Run every geometric concept directly in your browser. Manipulate blades, reflections, rotors, gimbal lock, electromagnetic bivectors, and 3D PGA states in real time.</p>
+          <p>Explore the geometry in your browser. Manipulate blades, reflections, rotors, gimbal lock, electromagnetic bivectors, and 3D PGA states in real time.</p>
         </div>
 
         <div class="track-title">Track 1 &middot; Algebraic Foundations (&#x1D4A2;&#x2083; &amp; Multivector Grades)</div>
@@ -435,8 +434,8 @@
           <article class="card">
             <div>
               <div class="card-top"><span class="badge">§1.1</span><span class="tech-tag">Three.js WebGL</span></div>
-              <h3>The Mirror Paradox</h3>
-              <p>See why polar vectors invert across a mirror while cross-product pseudovectors flip the wrong sign &mdash; and how oriented bivectors stay exact.</p>
+              <h3>A Spinning Disc in a Mirror</h3>
+              <p>Reflect a spinning disc in its own plane. Which components of velocity and angular velocity change sign?</p>
             </div>
             <div class="card-actions">
               <a class="btn btn-sm" href="./viewer.html?demo=mirror_paradox">Launch Demo &rarr;</a>
@@ -506,7 +505,7 @@
             <div>
               <div class="card-top"><span class="badge">§2.3</span><span class="tech-tag">Three.js WebGL</span></div>
               <h3>The Parity Engine</h3>
-              <p>Test space inversion and mirror reflections on physical currents, magnetic dipoles, and bivectors without right-hand-rule gymnastics.</p>
+              <p>Reverse both position and momentum. Compare the oriented plane and its axial normal with a polar reference arrow.</p>
             </div>
             <div class="card-actions">
               <a class="btn btn-sm" href="./viewer.html?demo=parity_engine">Launch Demo &rarr;</a>
@@ -605,7 +604,7 @@
     <section id="plates">
       <div class="container">
         <div class="sec-head">
-          <h2>Procedural Blender Cycles Plates (Zero AI-Generated Artwork)</h2>
+          <h2>Procedural Blender Cycles Plates</h2>
           <p>Every cover and part-opener plate was modeled mathematically and ray-traced deterministically in Blender 5.2 LTS Cycles &mdash; paired with 13 dual-theme Matplotlib/SciPy quantitative figures (26 PNGs for full color &amp; strict `#000000` monochrome print).</p>
         </div>
         <div class="plates-grid">
@@ -645,7 +644,7 @@
       <div class="container">
         <div class="sec-head">
           <h2>Machine Verification &amp; Pure-NumPy Computation Labs</h2>
-          <p>Every major derivation, sign convention, and differential equation in the book is backed by runnable verification code in this repository and tested in continuous integration.</p>
+          <p>Eleven suites test selected calculations. Twelve Lean 4 proofs cover specific identities, including rotor normalization. See Appendix A for the scope and assumptions of each check.</p>
         </div>
         <div class="two-col">
           <div class="box">
@@ -657,8 +656,8 @@
             <a class="btn btn-sm" href="https://github.com/magicknight/ga-mechanics/blob/main/verification/verification_report.json" target="_blank" rel="noopener">View Verified 11/11 Report JSON &rarr;</a>
           </div>
           <div class="box">
-            <h3>2. Eight Zero-Dependency Pure-NumPy Labs (Ch. 2&ndash;9)</h3>
-            <p>Each chapter pairs theory with a concise, self-contained NumPy simulation &mdash; available as standalone <code>.py</code> scripts and executed <code>.ipynb</code> Jupyter notebooks.</p>
+            <h3>2. Eight NumPy Labs (Ch. 2&ndash;9)</h3>
+            <p>Each of Chapters 2–9 pairs theory with a concise, self-contained NumPy simulation &mdash; available as standalone <code>.py</code> scripts and executed <code>.ipynb</code> Jupyter notebooks.</p>
             <pre>git clone https://github.com/magicknight/ga-mechanics.git
 cd ga-mechanics
 pip install -r labs/requirements.txt
@@ -673,15 +672,15 @@ python labs/run_all_labs.py</pre>
       <div class="container">
         <div class="sec-head">
           <h2>Complete 4-Part Syllabus (Preface, Chapters 1&ndash;10 &amp; Appendix A)</h2>
-          <p>76 worked and graded exercises (22 full step-by-step derivations + 54 guided hints and checks) plus a 28-topic classical-to-GA concept panorama and 148-entry subject index.</p>
+          <p>The 76 exercises include 22 worked solutions and 54 sets of hints and answers. Chapter 10 compares 28 topics and includes a glossary.</p>
         </div>
         <div class="syllabus-grid">
           <div class="part-card">
             <div class="part-label">Part I &middot; Preface &amp; Ch. 1&ndash;3</div>
             <h3>Algebraic Foundations &amp; Particle Mechanics</h3>
             <ul>
-              <li><strong>Preface:</strong> Toward a Unified Vision of Physics and Geometry</li>
-              <li><strong>Ch. 1:</strong> Mathematical Crisis of Classical Mechanics &amp; Spatial Algebra</li>
+              <li><strong>Preface:</strong> An ellipse and a circle</li>
+              <li><strong>Ch. 1:</strong> Vectors, Planes, and Rotations</li>
               <li><strong>Ch. 2:</strong> Core Axioms of &#x1D4A2;&#x2083;, Bivectors &amp; Quaternion Isomorphism</li>
               <li><strong>Ch. 3:</strong> Particle Dynamics, Darboux Frames &amp; Phasor Solutions</li>
             </ul>
@@ -709,7 +708,7 @@ python labs/run_all_labs.py</pre>
             <h3>Concept Panorama, Glossary &amp; Verification</h3>
             <ul>
               <li><strong>Ch. 10:</strong> 28-Topic Concept Panorama, Technical Glossary &amp; Reading Tracks</li>
-              <li><strong>Appendix A:</strong> SageMath/SymPy (11/11), Lean 4 Audit &amp; 76 Exercise Solutions</li>
+              <li><strong>Appendix A:</strong> SageMath/SymPy (11/11), Lean 4 Audit &amp; Answers and Hints for 76 Exercises</li>
             </ul>
           </div>
         </div>
@@ -720,12 +719,12 @@ python labs/run_all_labs.py</pre>
       <div class="container">
         <div class="sec-head">
           <h2>Editions &amp; Free Sample Preview</h2>
-          <p>Typeset cleanly at 7" &times; 10" in STIX Two Text &amp; STIX Two Math, TeX Gyre Heros, and DejaVu Sans Mono. Zero AI-generated illustrations.</p>
+          <p>Typeset cleanly at 7" &times; 10" in STIX Two Text &amp; STIX Two Math, TeX Gyre Heros, and DejaVu Sans Mono.</p>
         </div>
         <div class="editions-grid">
           <div class="ed-card featured">
             <div>
-              <div class="ed-spec">FREE OPEN SAMPLE &middot; FULL COLOR PDF (39 PP &middot; 569 KB)</div>
+              <div class="ed-spec">FREE OPEN SAMPLE &middot; FULL COLOR PDF</div>
               <h3>Sample Preview (Preface + Ch. 1&ndash;2)</h3>
               <p>Complete frontmatter, table of contents, Preface, Chapters 1&ndash;2, quantitative figures, pure-NumPy <code>G&#x2083;</code> engine lab, chapter exercises, and author profile.</p>
             </div>
@@ -733,27 +732,27 @@ python labs/run_all_labs.py</pre>
           </div>
           <div class="ed-card">
             <div>
-              <div class="ed-spec">AMAZON KDP PRINT &middot; 7" &times; 10" B&amp;W (232 PP)</div>
+              <div class="ed-spec">AMAZON KDP PRINT &middot; 7" &times; 10" B&amp;W</div>
               <h3>KDP Black &amp; White Paperback</h3>
-              <p>Dedicated high-contrast monochrome figures and shadow-lifted Blender plates calibrated for crisp offset/POD black-and-white textbook reading.</p>
+              <p>Grayscale figures use line styles and labels to distinguish curves. The paperback also includes the opening orbit calculation and the eight chapter labs.</p>
             </div>
-            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after KDP release">Amazon KDP (Launching Soon)</span>
+            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after KDP release">Amazon KDP (Planned)</span>
           </div>
           <div class="ed-card">
             <div>
-              <div class="ed-spec">AMAZON KDP PRINT &middot; 7" &times; 10" COLOR (232 PP)</div>
+              <div class="ed-spec">AMAZON KDP PRINT &middot; 7" &times; 10" COLOR</div>
               <h3>KDP Premium Color Hardcover</h3>
               <p>Case-laminate hardcover using full-color double-sided textbook interior margins, color-coded vector diagrams, and Blender color studio plates.</p>
             </div>
-            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after KDP release">Hardcover Edition (Launching Soon)</span>
+            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after KDP release">Hardcover Edition (Planned)</span>
           </div>
           <div class="ed-card">
             <div>
-              <div class="ed-spec">LEANPUB DRM-FREE (223 PP) &amp; KINDLE PRINT REPLICA (223 PP)</div>
+              <div class="ed-spec">LEANPUB DRM-FREE &amp; KINDLE PRINT REPLICA</div>
               <h3>Full-Color Digital Editions</h3>
-              <p>DRM-free high-res PDF on Leanpub (also ideal for iPad, reMarkable, and Kindle Scribe annotation) plus Kindle Print Replica for Fire tablets &amp; Kindle Apps (not E-Ink store download).</p>
+              <p>A high-resolution PDF for Leanpub and fixed-layout Print Replica for supported tablets and apps. Print Replica does not work on Kindle E-Ink readers.</p>
             </div>
-            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after Leanpub &amp; Kindle release">Leanpub / Kindle (Launching Soon)</span>
+            <span class="btn btn-sm" aria-disabled="true" title="Link will activate immediately after Leanpub &amp; Kindle release">Leanpub / Kindle (Planned)</span>
           </div>
         </div>
       </div>

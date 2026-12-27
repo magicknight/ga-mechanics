@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>§1.1 The Mirror Paradox — Pseudovector Failure</title>
+<title>§1.1 A Spinning Disc in a Mirror</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
@@ -175,7 +175,7 @@
     border: 1px solid rgba(34,197,94,0.2);
     color: #86efac;
   }
-  .status-paradox {
+  .status-reflected {
     background: rgba(239,68,68,0.08);
     border: 1px solid rgba(239,68,68,0.2);
     color: #fca5a5;
@@ -236,7 +236,7 @@
 <body>
 
 <header>
-  <h1>§1.1 The Mirror Paradox — Why ω Is Not a Real Vector</h1>
+  <h1>§1.1 A Spinning Disc in a Mirror</h1>
   <p>Interactive visualization · Rotate with mouse · Scroll to zoom</p>
 </header>
 
@@ -253,7 +253,7 @@
     <div class="card">
       <h3>Animation</h3>
       <div class="slider-row">
-        <label>Spin Speed</label>
+        <label>Animation speed</label>
         <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1.0">
         <span class="val" id="speed-val">1.0</span>
       </div>
@@ -263,15 +263,15 @@
       <h3>Legend</h3>
       <div class="legend-item">
         <span class="legend-dot" style="background:#22c55e"></span>
-        <span><b>v</b> — True velocity (polar vector)</span>
+        <span><b>v</b> — Velocity (polar vector)</span>
       </div>
       <div class="legend-item">
         <span class="legend-dot" style="background:#ef4444"></span>
-        <span><b>ω</b> — Angular velocity (pseudo-vector, Right-Hand Rule)</span>
+        <span><b>ω</b> — Angular velocity (axial vector)</span>
       </div>
       <div class="legend-item">
         <span class="legend-dot" style="background:#fbbf24"></span>
-        <span><b>ω′</b> — Reflected ω (points the wrong way!)</span>
+        <span><b>Qω</b> — Polar comparison only</span>
       </div>
     </div>
 
@@ -280,7 +280,7 @@
       <div class="status-box status-normal" id="status">
         <b>Original System:</b> A disc spins counter-clockwise in the <i>xy</i>-plane.<br><br>
         The green velocity arrow <b>v</b> is tangent to the rim. The red arrow <b>ω</b> points UP along +<i>z</i> via the Right-Hand Rule.<br><br>
-        Click <em>"Show Mirror Reflection"</em> to apply z → −z and see the paradox.
+        Click <em>"Show Mirror Reflection"</em> to apply z → −z and compare the two transformation laws.
       </div>
     </div>
 
@@ -301,7 +301,7 @@
 <!-- Annotations (positioned via JS) -->
 <div class="annotation annotation-v" id="label-v">v (velocity)</div>
 <div class="annotation annotation-omega" id="label-omega">ω (angular velocity)</div>
-<div class="annotation annotation-omega-reflected" id="label-omega-ref">ω′ reflected — WRONG!</div>
+<div class="annotation annotation-omega-reflected" id="label-omega-ref">Qω (polar comparison)</div>
 
 <script type="importmap">
 {
@@ -326,7 +326,7 @@ container.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-camera.position.set(4, 3.5, 5);
+camera.position.set(5.9, 5, 7.4);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -470,27 +470,16 @@ const vRefArrow = makeArrow(new THREE.Vector3(0, 0, 1), new THREE.Vector3(discRa
 vRefArrow.visible = false;
 scene.add(vRefArrow);
 
-// Reflected omega — geometric reflection points DOWN (THIS IS THE PARADOX)
+// Downward polar reference for comparison with the axial vector.
 const omegaRefArrow = makeArrow(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, -1.5, 0), 2.0, 0xfbbf24, 0.25, 0.12);
 omegaRefArrow.visible = false;
 scene.add(omegaRefArrow);
 
-// Correct omega for reflected disc — should point UP (same CCW spin in xy)
-// We'll draw a dashed "ghost" to show the correct direction
-const correctOmegaGeo = new THREE.BufferGeometry().setFromPoints([
-  new THREE.Vector3(0, -1.5, 0),
-  new THREE.Vector3(0, -1.5 + 2.0, 0)
-]);
-const correctOmegaMat = new THREE.LineDashedMaterial({
-  color: 0x22c55e,
-  dashSize: 0.15,
-  gapSize: 0.1,
-  transparent: true,
-  opacity: 0
-});
-const correctOmegaLine = new THREE.Line(correctOmegaGeo, correctOmegaMat);
-correctOmegaLine.computeLineDistances();
-scene.add(correctOmegaLine);
+// Axial angular velocity points up on both discs.
+const reflectedAxial = makeArrow(new THREE.Vector3(0, 1, 0),
+  new THREE.Vector3(0, -1.5, 0), 1.95, 0xef4444, 0.25, 0.12);
+reflectedAxial.visible = false;
+scene.add(reflectedAxial);
 
 // ─── Rotation direction arc (CCW arrow on disc) ───
 function makeArcArrow(y, opacity = 1.0) {
@@ -535,25 +524,25 @@ btnMirror.addEventListener('click', () => {
   document.getElementById('step-2').className = showMirror ? 'step-dot active' : 'step-dot';
 
   if (showMirror) {
-    statusBox.className = 'status-box status-paradox';
+    statusBox.className = 'status-box status-reflected';
     statusBox.innerHTML = `
-      <b>⚠ Mirror Paradox Revealed!</b><br><br>
-      The reflected disc still spins <em>the same way</em> in the <i>xy</i>-plane. The velocity <b>v</b> reflects correctly.<br><br>
-      But look at <b style="color:#fbbf24">ω′</b>: geometric reflection sends ω to <em>point DOWN</em>. Yet applying the Right-Hand Rule to the reflected (still-CCW) disc says ω should point <em>UP</em>.<br><br>
-      <b>The "arrow of rotation" is a ghost.</b> The pseudovector ω does not belong to the physical geometry of the disc. <em>Geometric Algebra resolves this by representing rotation as an oriented plane, not an arrow.</em>
+      <b>Reflection across the xy-plane</b><br><br>
+      Both in-plane velocity components are unchanged. Viewed from +z, the disc still turns counterclockwise.<br><br>
+      The yellow reference arrow Qω points down. Angular velocity is axial, so <b>ω′ = det(Q) Qω</b>. Here det(Q) = −1. Both red arrows point up along +z.<br><br>
+      Reflection fixes both in-plane basis vectors and their wedge product.
     `;
   } else {
     statusBox.className = 'status-box status-normal';
     statusBox.innerHTML = `
       <b>Original System:</b> A disc spins counter-clockwise in the <i>xy</i>-plane.<br><br>
       The green velocity arrow <b>v</b> is tangent to the rim. The red arrow <b>ω</b> points UP along +<i>z</i> via the Right-Hand Rule.<br><br>
-      Click <em>"Show Mirror Reflection"</em> to apply z → −z and see the paradox.
+      Click <em>"Show Mirror Reflection"</em> to apply z → −z and compare the two transformation laws.
     `;
   }
 });
 
 btnReset.addEventListener('click', () => {
-  camera.position.set(4, 3.5, 5);
+  camera.position.set(5.9, 5, 7.4);
   controls.target.set(0, 0, 0);
   controls.update();
 });
@@ -603,7 +592,7 @@ function animate() {
   marker.getWorldPosition(markerWorld);
   // Tangent direction in world space (perpendicular to radial, in xz-plane)
   const radial = new THREE.Vector3(markerWorld.x, 0, markerWorld.z).normalize();
-  const tangent = new THREE.Vector3(-radial.z, 0, radial.x); // CCW tangent
+  const tangent = new THREE.Vector3(radial.z, 0, -radial.x); // CCW tangent
   vArrow.position.copy(markerWorld);
   vArrow.setDirection(tangent);
 
@@ -625,14 +614,14 @@ function animate() {
     const refMarkerWorld = new THREE.Vector3();
     markerRef.getWorldPosition(refMarkerWorld);
     const refRadial = new THREE.Vector3(refMarkerWorld.x, 0, refMarkerWorld.z).normalize();
-    const refTangent = new THREE.Vector3(-refRadial.z, 0, refRadial.x);
+    const refTangent = new THREE.Vector3(refRadial.z, 0, -refRadial.x);
     vRefArrow.position.copy(refMarkerWorld);
     vRefArrow.setDirection(refTangent);
   }
 
   // Reflected omega
   omegaRefArrow.visible = showMirror;
-  correctOmegaMat.opacity += ((showMirror ? 0.5 : 0) - correctOmegaMat.opacity) * 0.08;
+  reflectedAxial.visible = showMirror;
 
   // Annotations
   labelV.classList.toggle('visible', true);
