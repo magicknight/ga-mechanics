@@ -40,9 +40,9 @@ For a first calculation, run `python labs/orbit_preview.py`. Change the eccentri
 | Edition | Format & Specs | Status / Link |
 | :--- | :--- | :--- |
 | **Free Sample Excerpt** | Full-Color PDF (`7" × 10"`, Preface + Ch. 1–2 + *About the Author*) | [Read / Download Free Sample](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf) |
-| **Amazon KDP B&W Paperback** | `7" × 10"`, grayscale figures and plates (`ISBN: 9798149243808`) | `[Planned for Amazon KDP]` |
+| **Amazon KDP B&W Paperback** | `7" × 10"`, grayscale figures and plates (`ISBN: 9798149243808`) | `[In Review — Amazon KDP]` |
 | **Amazon KDP Premium Color Hardcover** | `7" × 10"`, full-color double-sided interior | `[Planned for Amazon KDP]` |
-| **Leanpub Full-Color Digital PDF** | `7" × 10"`, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | `[Planned for Leanpub]` |
+| **Leanpub Full-Color Digital PDF** | `7" × 10"`, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | [Buy on Leanpub](https://leanpub.com/ga-mechanics) |
 | **Kindle Print Replica** | Fixed-layout color edition for compatible tablets and apps | Planned |
 
 ---
