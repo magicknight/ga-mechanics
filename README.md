@@ -43,7 +43,7 @@ For a first calculation, run `python labs/orbit_preview.py`. Change the eccentri
 | **Amazon KDP B&W Paperback** | `7" × 10"`, grayscale figures and plates (`ISBN: 9798149243808`) | `[In Review — Amazon KDP]` |
 | **Amazon KDP Premium Color Hardcover** | `7" × 10"`, full-color double-sided interior | `[Planned for Amazon KDP]` |
 | **Leanpub Full-Color Digital PDF** | `7" × 10"`, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | [Buy on Leanpub](https://leanpub.com/ga-mechanics) |
-| **Kindle Print Replica** | Fixed-layout color edition for compatible tablets and apps | Planned |
+| **Kindle Print Replica** | Fixed-layout color edition for compatible tablets and apps | `[In Review — Amazon Kindle]` |
 
 ---
 
