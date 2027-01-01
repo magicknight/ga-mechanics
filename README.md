@@ -15,9 +15,9 @@
 </p>
 
 > **Live Companion Site, Storefronts & Free Sample:**  
-> - **Interactive Companion Website (14 WebGL/Canvas Simulations):** [https://magicknight.github.io/ga-mechanics/](https://magicknight.github.io/ga-mechanics/)  
+> - **Eksmu Press Official Book & Interactive Page:** [https://press.eksmu.com/ga-mechanics/](https://press.eksmu.com/ga-mechanics/) *([中文导读](https://press.eksmu.com/zh/ga-mechanics/) · [GitHub Pages mirror](https://magicknight.github.io/ga-mechanics/))*  
 > - **Amazon Paperback (`7" × 10"`):** [https://www.amazon.com/dp/B0HY6XWZ84](https://www.amazon.com/dp/B0HY6XWZ84) · **Amazon Kindle Edition:** [https://www.amazon.com/dp/B0HYHQ5P4M](https://www.amazon.com/dp/B0HYHQ5P4M) · **Leanpub Color PDF:** [https://leanpub.com/ga-mechanics](https://leanpub.com/ga-mechanics)  
-> - **Free Sample Preview PDF (Preface & Chapters 1–2, Full Color):** [`docs/sample/GA_Mechanics_Sample_Color_7x10.pdf`](docs/sample/GA_Mechanics_Sample_Color_7x10.pdf) *(downloadable directly from the [live site](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf))*
+> - **Free Sample Preview PDF (Preface & Chapters 1–2, Full Color):** [`docs/sample/GA_Mechanics_Sample_Color_7x10.pdf`](docs/sample/GA_Mechanics_Sample_Color_7x10.pdf) *(online reader & PDF at [press.eksmu.com/ga-mechanics](https://press.eksmu.com/ga-mechanics/))*
 
 ---
 
