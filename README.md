@@ -14,8 +14,9 @@
   </a>
 </p>
 
-> **Live Companion Site & Free Sample:**  
+> **Live Companion Site, Storefronts & Free Sample:**  
 > - **Interactive Companion Website (14 WebGL/Canvas Simulations):** [https://magicknight.github.io/ga-mechanics/](https://magicknight.github.io/ga-mechanics/)  
+> - **Amazon Paperback (`7" × 10"`):** [https://www.amazon.com/dp/B0HY6XWZ84](https://www.amazon.com/dp/B0HY6XWZ84) · **Amazon Kindle Edition:** [https://www.amazon.com/dp/B0HYHQ5P4M](https://www.amazon.com/dp/B0HYHQ5P4M) · **Leanpub Color PDF:** [https://leanpub.com/ga-mechanics](https://leanpub.com/ga-mechanics)  
 > - **Free Sample Preview PDF (Preface & Chapters 1–2, Full Color):** [`docs/sample/GA_Mechanics_Sample_Color_7x10.pdf`](docs/sample/GA_Mechanics_Sample_Color_7x10.pdf) *(downloadable directly from the [live site](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf))*
 
 ---
@@ -40,10 +41,10 @@ For a first calculation, run `python labs/orbit_preview.py`. Change the eccentri
 | Edition | Format & Specs | Status / Link |
 | :--- | :--- | :--- |
 | **Free Sample Excerpt** | Full-Color PDF (`7" × 10"`, Preface + Ch. 1–2 + *About the Author*) | [Read / Download Free Sample](https://magicknight.github.io/ga-mechanics/sample/GA_Mechanics_Sample_Color_7x10.pdf) |
-| **Amazon KDP B&W Paperback** | `7" × 10"`, grayscale figures and plates (`ISBN: 9798149243808`) | `[In Review — Amazon KDP]` |
-| **Amazon KDP Premium Color Hardcover** | `7" × 10"`, full-color double-sided interior | `[Planned for Amazon KDP]` |
+| **Amazon KDP B&W Paperback** | `7" × 10"`, grayscale figures and plates (`ISBN: 9798149243808`, `ASIN: B0HY6XWZ84`) | [Buy Paperback on Amazon](https://www.amazon.com/dp/B0HY6XWZ84) |
+| **Kindle Print Replica** | Fixed-layout color edition for compatible tablets and apps (`ASIN: B0HYHQ5P4M`) | [Buy Kindle Edition on Amazon](https://www.amazon.com/dp/B0HYHQ5P4M) |
 | **Leanpub Full-Color Digital PDF** | `7" × 10"`, high-res DRM-free PDF (works great on iPad, reMarkable, Kindle Scribe) | [Buy on Leanpub](https://leanpub.com/ga-mechanics) |
-| **Kindle Print Replica** | Fixed-layout color edition for compatible tablets and apps | `[In Review — Amazon Kindle]` |
+| **Amazon KDP Premium Color Hardcover** | `7" × 10"`, full-color double-sided interior | `[Planned for Amazon KDP]` |
 
 ---
 
